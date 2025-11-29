@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="fr" data-fr-scheme="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification Carte Vitale - Service Public</title>
+    <link rel="stylesheet" href="node_modules/@gouvfr/dsfr/dist/dsfr.min.css">
+    <link rel="stylesheet" href="node_modules/@gouvfr/dsfr/dist/utility/utility.min.css">
+    <style>
+        .nir-input {
+            font-family: monospace;
+            font-size: 1.25rem;
+            letter-spacing: 0.1em;
+        }
+        .nir-display {
+            font-family: monospace;
+            font-size: 1.5rem;
+            letter-spacing: 0.15em;
+        }
+        .nir-segment {
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            display: inline-block;
+            margin: 0.125rem;
+        }
+        .segment-sexe { background-color: var(--background-contrast-purple-glycine); }
+        .segment-annee { background-color: var(--background-contrast-blue-ecume); }
+        .segment-mois { background-color: var(--background-contrast-green-emeraude); }
+        .segment-dept { background-color: var(--background-contrast-yellow-tournesol); }
+        .segment-commune { background-color: var(--background-contrast-orange-terre-battue); }
+        .segment-ordre { background-color: var(--background-contrast-pink-macaron); }
+        .segment-cle { background-color: var(--background-contrast-grey); }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header role="banner" class="fr-header">
+        <div class="fr-header__body">
+            <div class="fr-container">
+                <div class="fr-header__body-row">
+                    <div class="fr-header__brand fr-enlarge-link">
+                        <div class="fr-header__brand-top">
+                            <div class="fr-header__logo">
+                                <p class="fr-logo">
+                                    République<br>Française
+                                </p>
+                            </div>
+                        </div>
+                        <div class="fr-header__service">
+                            <a href="index.html" title="Accueil">
+                                <p class="fr-header__service-title">Design System FR</p>
+                            </a>
+                            <p class="fr-header__service-tagline">Démonstrateur DSFR</p>
+                        </div>
+                    </div>
+                    <div class="fr-header__tools">
+                        <div class="fr-header__tools-links">
+                            <ul class="fr-btns-group">
+                                <li>
+                                    <button class="fr-btn fr-icon-theme-fill" aria-controls="fr-theme-modal" data-fr-opened="false">
+                                        Paramètres d'affichage
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Navigation -->
+        <div class="fr-header__menu fr-modal">
+            <div class="fr-container">
+                <nav class="fr-nav" role="navigation" aria-label="Menu principal">
+                    <ul class="fr-nav__list">
+                        <li class="fr-nav__item">
+                            <a class="fr-nav__link" href="index.html">Accueil</a>
+                        </li>
+                        <li class="fr-nav__item">
+                            <button class="fr-nav__btn" aria-expanded="false" aria-controls="nav-services">
+                                Services
+                            </button>
+                            <div class="fr-collapse fr-menu" id="nav-services">
+                                <ul class="fr-menu__list">
+                                    <li>
+                                        <a class="fr-nav__link" href="simulateur-salaire.html">Simulateur de salaire</a>
+                                    </li>
+                                    <li>
+                                        <a class="fr-nav__link" href="conditions-voyage.html">Conditions de voyage</a>
+                                    </li>
+                                    <li>
+                                        <a class="fr-nav__link" href="verification-carte-vitale.html" aria-current="page">Vérification Carte Vitale</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main role="main" id="main">
+        <div class="fr-container fr-mt-4w fr-mb-8w">
+            <!-- Breadcrumb -->
+            <nav role="navigation" class="fr-breadcrumb" aria-label="vous êtes ici :">
+                <button class="fr-breadcrumb__button" aria-expanded="false" aria-controls="breadcrumb">
+                    Voir le fil d'Ariane
+                </button>
+                <div class="fr-collapse" id="breadcrumb">
+                    <ol class="fr-breadcrumb__list">
+                        <li>
+                            <a class="fr-breadcrumb__link" href="index.html">Accueil</a>
+                        </li>
+                        <li>
+                            <a class="fr-breadcrumb__link" aria-current="page">Vérification Carte Vitale</a>
+                        </li>
+                    </ol>
+                </div>
+            </nav>
+
+            <!-- Page title -->
+            <h1 class="fr-mt-4w">Vérification du numéro de sécurité sociale</h1>
+            <p class="fr-text--lead">
+                Vérifiez la validité d'un numéro de sécurité sociale (NIR) et consultez les informations associées.
+            </p>
+
+            <!-- Info callout -->
+            <div class="fr-callout fr-icon-information-line fr-mb-4w">
+                <h3 class="fr-callout__title">À propos du NIR</h3>
+                <p class="fr-callout__text">
+                    Le Numéro d'Inscription au Répertoire (NIR), aussi appelé numéro de sécurité sociale,
+                    est composé de 15 chiffres. Il est inscrit sur la carte Vitale et permet d'identifier
+                    de manière unique chaque personne inscrite au répertoire national.
+                </p>
+            </div>
+
+            <div class="fr-grid-row fr-grid-row--gutters">
+                <!-- Input form -->
+                <div class="fr-col-12 fr-col-lg-6">
+                    <div class="fr-card fr-card--no-border">
+                        <div class="fr-card__body">
+                            <div class="fr-card__content">
+                                <h2 class="fr-card__title">Saisir le numéro</h2>
+
+                                <div class="fr-input-group" id="nir-group">
+                                    <label class="fr-label" for="nir-input">
+                                        Numéro de sécurité sociale (15 chiffres)
+                                        <span class="fr-hint-text">Format : X XX XX XX XXX XXX XX</span>
+                                    </label>
+                                    <input
+                                        class="fr-input nir-input"
+                                        type="text"
+                                        id="nir-input"
+                                        name="nir"
+                                        maxlength="15"
+                                        placeholder="1 85 12 75 108 123 45"
+                                        autocomplete="off"
+                                        aria-describedby="nir-hint"
+                                    >
+                                    <p id="nir-hint" class="fr-hint-text">Saisissez les 15 chiffres sans espaces</p>
+                                </div>
+
+                                <ul class="fr-btns-group fr-btns-group--inline fr-mt-3w">
+                                    <li>
+                                        <button class="fr-btn" type="button" onclick="verifierNIR()">
+                                            Vérifier
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button class="fr-btn fr-btn--secondary" type="button" onclick="effacer()">
+                                            Effacer
+                                        </button>
+                                    </li>
+                                </ul>
+
+                                <!-- Example numbers -->
+                                <details class="fr-accordion fr-mt-3w">
+                                    <summary class="fr-accordion__btn">Exemples de numéros valides (fictifs)</summary>
+                                    <div class="fr-accordion__inner">
+                                        <p class="fr-text--sm fr-mb-1w">Cliquez pour tester :</p>
+                                        <ul class="fr-tags-group">
+                                            <li>
+                                                <button class="fr-tag" onclick="testerExemple('185127510812335')">
+                                                    1 85 12 75 108 123 35
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button class="fr-tag" onclick="testerExemple('269aborisé33000145')">
+                                                    2 69 05 33 001 234 56
+                                                </button>
+                                            </li>
+                                            <li>
+                                                <button class="fr-tag" onclick="testerExemple('197aborisé2A15600189')">
+                                                    1 97 07 2A 156 001 89
+                                                </button>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div class="fr-col-12 fr-col-lg-6">
+                    <div id="results" class="fr-card fr-card--grey" style="display: none;">
+                        <div class="fr-card__body">
+                            <div class="fr-card__content">
+                                <h2 class="fr-card__title">Résultat de la vérification</h2>
+
+                                <!-- Status alert -->
+                                <div id="status-alert" class="fr-alert fr-mb-3w">
+                                    <p id="status-message"></p>
+                                </div>
+
+                                <!-- NIR display with colored segments -->
+                                <div id="nir-display-container" class="fr-mb-3w">
+                                    <p class="fr-text--bold fr-mb-1w">Numéro analysé :</p>
+                                    <p id="nir-display" class="nir-display"></p>
+                                </div>
+
+                                <!-- Extracted info -->
+                                <div id="nir-info">
+                                    <h3 class="fr-text--lg fr-mb-2w">Informations extraites</h3>
+                                    <div class="fr-table fr-table--bordered">
+                                        <table>
+                                            <tbody>
+                                                <tr>
+                                                    <th scope="row">
+                                                        <span class="nir-segment segment-sexe">Sexe</span>
+                                                    </th>
+                                                    <td id="info-sexe">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th scope="row">
+                                                        <span class="nir-segment segment-annee">Année de naissance</span>
+                                                    </th>
+                                                    <td id="info-annee">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th scope="row">
+                                                        <span class="nir-segment segment-mois">Mois de naissance</span>
+                                                    </th>
+                                                    <td id="info-mois">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th scope="row">
+                                                        <span class="nir-segment segment-dept">Département</span>
+                                                    </th>
+                                                    <td id="info-dept">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th scope="row">
+                                                        <span class="nir-segment segment-commune">Commune</span>
+                                                    </th>
+                                                    <td id="info-commune">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th scope="row">
+                                                        <span class="nir-segment segment-ordre">Ordre</span>
+                                                    </th>
+                                                    <td id="info-ordre">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th scope="row">
+                                                        <span class="nir-segment segment-cle">Clé de contrôle</span>
+                                                    </th>
+                                                    <td id="info-cle">-</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Format explanation -->
+            <section class="fr-mt-6w">
+                <h2>Structure du numéro de sécurité sociale</h2>
+
+                <div class="fr-table fr-table--bordered fr-mt-3w">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Position</th>
+                                <th scope="col">Signification</th>
+                                <th scope="col">Valeurs possibles</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="nir-segment segment-sexe">1</span></td>
+                                <td>Sexe</td>
+                                <td>1 = Homme, 2 = Femme</td>
+                            </tr>
+                            <tr>
+                                <td><span class="nir-segment segment-annee">2-3</span></td>
+                                <td>Année de naissance</td>
+                                <td>00-99</td>
+                            </tr>
+                            <tr>
+                                <td><span class="nir-segment segment-mois">4-5</span></td>
+                                <td>Mois de naissance</td>
+                                <td>01-12 (ou 20-42 pour cas spéciaux)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="nir-segment segment-dept">6-7</span></td>
+                                <td>Département de naissance</td>
+                                <td>01-95, 2A, 2B, 97-99</td>
+                            </tr>
+                            <tr>
+                                <td><span class="nir-segment segment-commune">8-10</span></td>
+                                <td>Code commune (INSEE)</td>
+                                <td>001-999</td>
+                            </tr>
+                            <tr>
+                                <td><span class="nir-segment segment-ordre">11-13</span></td>
+                                <td>Numéro d'ordre</td>
+                                <td>001-999</td>
+                            </tr>
+                            <tr>
+                                <td><span class="nir-segment segment-cle">14-15</span></td>
+                                <td>Clé de contrôle</td>
+                                <td>01-97</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="fr-callout fr-callout--brown-cafe-creme fr-icon-lock-line fr-mt-4w">
+                    <h3 class="fr-callout__title">Protection des données</h3>
+                    <p class="fr-callout__text">
+                        Cet outil fonctionne entièrement côté client. Aucun numéro n'est transmis
+                        à un serveur. La vérification est purement algorithmique et ne consulte
+                        aucune base de données.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="fr-footer" role="contentinfo" id="footer">
+        <div class="fr-container">
+            <div class="fr-footer__body">
+                <div class="fr-footer__brand fr-enlarge-link">
+                    <p class="fr-logo">
+                        République<br>Française
+                    </p>
+                    <a class="fr-footer__brand-link" href="/" title="Retour à l'accueil">
+                        <p class="fr-footer__brand-link">Design System FR</p>
+                    </a>
+                </div>
+                <div class="fr-footer__content">
+                    <p class="fr-footer__content-desc">
+                        Démonstrateur du Système de Design de l'État français (DSFR).
+                    </p>
+                    <ul class="fr-footer__content-list">
+                        <li class="fr-footer__content-item">
+                            <a class="fr-footer__content-link" href="https://www.systeme-de-design.gouv.fr/">
+                                systeme-de-design.gouv.fr
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fr-footer__bottom">
+                <ul class="fr-footer__bottom-list">
+                    <li class="fr-footer__bottom-item">
+                        <a class="fr-footer__bottom-link" href="#">Accessibilité : partiellement conforme</a>
+                    </li>
+                    <li class="fr-footer__bottom-item">
+                        <a class="fr-footer__bottom-link" href="#">Mentions légales</a>
+                    </li>
+                    <li class="fr-footer__bottom-item">
+                        <a class="fr-footer__bottom-link" href="#">Données personnelles</a>
+                    </li>
+                </ul>
+                <div class="fr-footer__bottom-copy">
+                    <p>Sauf mention contraire, tous les contenus de ce site sont sous
+                    <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener">
+                        licence etalab-2.0
+                    </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Theme modal -->
+    <dialog id="fr-theme-modal" class="fr-modal" aria-labelledby="fr-theme-modal-title">
+        <div class="fr-container fr-container--fluid fr-container-md">
+            <div class="fr-grid-row fr-grid-row--center">
+                <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+                    <div class="fr-modal__body">
+                        <div class="fr-modal__header">
+                            <button class="fr-btn--close fr-btn" aria-controls="fr-theme-modal" title="Fermer">
+                                Fermer
+                            </button>
+                        </div>
+                        <div class="fr-modal__content">
+                            <h1 id="fr-theme-modal-title" class="fr-modal__title">
+                                Paramètres d'affichage
+                            </h1>
+                            <div id="fr-display" class="fr-display">
+                                <div class="fr-form-group">
+                                    <fieldset class="fr-fieldset">
+                                        <legend class="fr-fieldset__legend fr-text--regular">
+                                            Choisissez un thème pour personnaliser l'apparence du site.
+                                        </legend>
+                                        <div class="fr-fieldset__content">
+                                            <div class="fr-radio-group">
+                                                <input type="radio" id="fr-radios-theme-light" name="fr-radios-theme" value="light">
+                                                <label class="fr-label" for="fr-radios-theme-light">Thème clair</label>
+                                            </div>
+                                            <div class="fr-radio-group">
+                                                <input type="radio" id="fr-radios-theme-dark" name="fr-radios-theme" value="dark">
+                                                <label class="fr-label" for="fr-radios-theme-dark">Thème sombre</label>
+                                            </div>
+                                            <div class="fr-radio-group">
+                                                <input type="radio" id="fr-radios-theme-system" name="fr-radios-theme" value="system" checked>
+                                                <label class="fr-label" for="fr-radios-theme-system">Système</label>
+                                            </div>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- DSFR JS -->
+    <script type="module" src="node_modules/@gouvfr/dsfr/dist/dsfr.module.min.js"></script>
+    <script nomodule src="node_modules/@gouvfr/dsfr/dist/dsfr.nomodule.min.js"></script>
+
+    <script>
+        // Départements français
+        const DEPARTEMENTS = {
+            '01': 'Ain', '02': 'Aisne', '03': 'Allier', '04': 'Alpes-de-Haute-Provence',
+            '05': 'Hautes-Alpes', '06': 'Alpes-Maritimes', '07': 'Ardèche', '08': 'Ardennes',
+            '09': 'Ariège', '10': 'Aube', '11': 'Aude', '12': 'Aveyron',
+            '13': 'Bouches-du-Rhône', '14': 'Calvados', '15': 'Cantal', '16': 'Charente',
+            '17': 'Charente-Maritime', '18': 'Cher', '19': 'Corrèze', '21': 'Côte-d\'Or',
+            '22': 'Côtes-d\'Armor', '23': 'Creuse', '24': 'Dordogne', '25': 'Doubs',
+            '26': 'Drôme', '27': 'Eure', '28': 'Eure-et-Loir', '29': 'Finistère',
+            '2A': 'Corse-du-Sud', '2B': 'Haute-Corse',
+            '30': 'Gard', '31': 'Haute-Garonne', '32': 'Gers', '33': 'Gironde',
+            '34': 'Hérault', '35': 'Ille-et-Vilaine', '36': 'Indre', '37': 'Indre-et-Loire',
+            '38': 'Isère', '39': 'Jura', '40': 'Landes', '41': 'Loir-et-Cher',
+            '42': 'Loire', '43': 'Haute-Loire', '44': 'Loire-Atlantique', '45': 'Loiret',
+            '46': 'Lot', '47': 'Lot-et-Garonne', '48': 'Lozère', '49': 'Maine-et-Loire',
+            '50': 'Manche', '51': 'Marne', '52': 'Haute-Marne', '53': 'Mayenne',
+            '54': 'Meurthe-et-Moselle', '55': 'Meuse', '56': 'Morbihan', '57': 'Moselle',
+            '58': 'Nièvre', '59': 'Nord', '60': 'Oise', '61': 'Orne',
+            '62': 'Pas-de-Calais', '63': 'Puy-de-Dôme', '64': 'Pyrénées-Atlantiques',
+            '65': 'Hautes-Pyrénées', '66': 'Pyrénées-Orientales', '67': 'Bas-Rhin',
+            '68': 'Haut-Rhin', '69': 'Rhône', '70': 'Haute-Saône', '71': 'Saône-et-Loire',
+            '72': 'Sarthe', '73': 'Savoie', '74': 'Haute-Savoie', '75': 'Paris',
+            '76': 'Seine-Maritime', '77': 'Seine-et-Marne', '78': 'Yvelines',
+            '79': 'Deux-Sèvres', '80': 'Somme', '81': 'Tarn', '82': 'Tarn-et-Garonne',
+            '83': 'Var', '84': 'Vaucluse', '85': 'Vendée', '86': 'Vienne',
+            '87': 'Haute-Vienne', '88': 'Vosges', '89': 'Yonne', '90': 'Territoire de Belfort',
+            '91': 'Essonne', '92': 'Hauts-de-Seine', '93': 'Seine-Saint-Denis',
+            '94': 'Val-de-Marne', '95': 'Val-d\'Oise',
+            '971': 'Guadeloupe', '972': 'Martinique', '973': 'Guyane',
+            '974': 'La Réunion', '975': 'Saint-Pierre-et-Miquelon', '976': 'Mayotte',
+            '977': 'Saint-Barthélemy', '978': 'Saint-Martin',
+            '99': 'Étranger'
+        };
+
+        const MOIS = {
+            '01': 'Janvier', '02': 'Février', '03': 'Mars', '04': 'Avril',
+            '05': 'Mai', '06': 'Juin', '07': 'Juillet', '08': 'Août',
+            '09': 'Septembre', '10': 'Octobre', '11': 'Novembre', '12': 'Décembre',
+            // Cas spéciaux (mois inconnu lors de l'inscription)
+            '20': 'Inconnu (inscrit sans acte)',
+            '30': 'Inconnu (inscrit sur pièce)',
+            '40': 'Inconnu (inscrit après)',
+            '50': 'Inconnu'
+        };
+
+        // Nettoyer l'input (enlever espaces, tirets, etc.)
+        function nettoyerNIR(nir) {
+            return nir.replace(/[\s\-\.]/g, '').toUpperCase();
+        }
+
+        // Calculer la clé de contrôle
+        function calculerCle(nir13) {
+            // Gestion Corse : 2A -> 19, 2B -> 18
+            let nirNumerique = nir13
+                .replace('2A', '19')
+                .replace('2B', '18');
+
+            const nombre = BigInt(nirNumerique);
+            const cle = 97n - (nombre % 97n);
+            return cle.toString().padStart(2, '0');
+        }
+
+        // Valider le format du NIR
+        function validerFormat(nir) {
+            // Format : 1 chiffre sexe + 2 chiffres année + 2 chiffres mois +
+            //          2 caractères dept (ou 3 pour DOM) + 3 chiffres commune +
+            //          3 chiffres ordre + 2 chiffres clé
+
+            // Regex pour NIR standard (métropole)
+            const regexMetropole = /^[12][0-9]{2}(0[1-9]|1[0-2]|[2-5][0-9])(0[1-9]|[1-8][0-9]|9[0-5]|2[AB])[0-9]{6}[0-9]{2}$/;
+
+            // Regex pour NIR DOM-TOM
+            const regexDOM = /^[12][0-9]{2}(0[1-9]|1[0-2]|[2-5][0-9])(97[1-8])[0-9]{5}[0-9]{2}$/;
+
+            // Regex pour NIR étranger
+            const regexEtranger = /^[12][0-9]{2}(0[1-9]|1[0-2]|[2-5][0-9])99[0-9]{6}[0-9]{2}$/;
+
+            return regexMetropole.test(nir) || regexDOM.test(nir) || regexEtranger.test(nir);
+        }
+
+        // Extraire les informations du NIR
+        function extraireInfos(nir) {
+            const infos = {};
+
+            // Sexe
+            infos.sexe = nir[0] === '1' ? 'Homme' : 'Femme';
+
+            // Année de naissance
+            const annee = nir.substring(1, 3);
+            const anneeComplete = parseInt(annee) > 30 ? '19' + annee : '20' + annee;
+            infos.annee = anneeComplete + ' (ou ' + (parseInt(anneeComplete) - 100) + ')';
+
+            // Mois de naissance
+            const mois = nir.substring(3, 5);
+            infos.mois = MOIS[mois] || 'Code ' + mois;
+
+            // Département
+            let dept;
+            if (nir.substring(5, 7) === '97') {
+                dept = nir.substring(5, 8);
+                infos.communeCode = nir.substring(8, 11);
+                infos.ordre = nir.substring(11, 14);
+            } else {
+                dept = nir.substring(5, 7);
+                infos.communeCode = nir.substring(7, 10);
+                infos.ordre = nir.substring(10, 13);
+            }
+            infos.deptCode = dept;
+            infos.dept = DEPARTEMENTS[dept] || 'Département ' + dept;
+
+            // Clé
+            infos.cle = nir.substring(nir.length - 2);
+
+            return infos;
+        }
+
+        // Afficher le NIR avec segments colorés
+        function afficherNIRSegmente(nir, infos) {
+            const isDOMTOM = nir.substring(5, 7) === '97';
+
+            let html = '';
+            html += `<span class="nir-segment segment-sexe">${nir[0]}</span>`;
+            html += `<span class="nir-segment segment-annee">${nir.substring(1, 3)}</span>`;
+            html += `<span class="nir-segment segment-mois">${nir.substring(3, 5)}</span>`;
+
+            if (isDOMTOM) {
+                html += `<span class="nir-segment segment-dept">${nir.substring(5, 8)}</span>`;
+                html += `<span class="nir-segment segment-commune">${nir.substring(8, 11)}</span>`;
+                html += `<span class="nir-segment segment-ordre">${nir.substring(11, 14)}</span>`;
+            } else {
+                html += `<span class="nir-segment segment-dept">${nir.substring(5, 7)}</span>`;
+                html += `<span class="nir-segment segment-commune">${nir.substring(7, 10)}</span>`;
+                html += `<span class="nir-segment segment-ordre">${nir.substring(10, 13)}</span>`;
+            }
+            html += `<span class="nir-segment segment-cle">${nir.substring(nir.length - 2)}</span>`;
+
+            return html;
+        }
+
+        // Fonction principale de vérification
+        function verifierNIR() {
+            const input = document.getElementById('nir-input');
+            const nirBrut = input.value;
+            const nir = nettoyerNIR(nirBrut);
+
+            const resultsDiv = document.getElementById('results');
+            const statusAlert = document.getElementById('status-alert');
+            const statusMessage = document.getElementById('status-message');
+            const nirGroup = document.getElementById('nir-group');
+
+            // Reset des classes d'erreur
+            nirGroup.classList.remove('fr-input-group--error', 'fr-input-group--valid');
+
+            // Vérifier la longueur
+            if (nir.length === 0) {
+                nirGroup.classList.add('fr-input-group--error');
+                resultsDiv.style.display = 'none';
+                return;
+            }
+
+            resultsDiv.style.display = 'block';
+
+            // Vérifier la longueur
+            if (nir.length !== 15) {
+                nirGroup.classList.add('fr-input-group--error');
+                statusAlert.className = 'fr-alert fr-alert--error fr-mb-3w';
+                statusMessage.innerHTML = `
+                    <strong>Format incorrect</strong><br>
+                    Le numéro doit contenir exactement 15 caractères.
+                    Actuellement : ${nir.length} caractères.
+                `;
+                document.getElementById('nir-info').style.display = 'none';
+                document.getElementById('nir-display-container').style.display = 'none';
+                return;
+            }
+
+            // Vérifier le format
+            if (!validerFormat(nir)) {
+                nirGroup.classList.add('fr-input-group--error');
+                statusAlert.className = 'fr-alert fr-alert--error fr-mb-3w';
+                statusMessage.innerHTML = `
+                    <strong>Format invalide</strong><br>
+                    Le numéro ne respecte pas le format attendu d'un NIR.
+                `;
+                document.getElementById('nir-info').style.display = 'none';
+                document.getElementById('nir-display-container').style.display = 'none';
+                return;
+            }
+
+            // Calculer et vérifier la clé
+            const nir13 = nir.substring(0, 13);
+            const cleAttendue = calculerCle(nir13);
+            const cleFournie = nir.substring(13, 15);
+
+            const infos = extraireInfos(nir);
+
+            // Afficher le NIR segmenté
+            document.getElementById('nir-display-container').style.display = 'block';
+            document.getElementById('nir-display').innerHTML = afficherNIRSegmente(nir, infos);
+
+            // Afficher les informations
+            document.getElementById('nir-info').style.display = 'block';
+            document.getElementById('info-sexe').textContent = infos.sexe;
+            document.getElementById('info-annee').textContent = infos.annee;
+            document.getElementById('info-mois').textContent = infos.mois;
+            document.getElementById('info-dept').textContent = `${infos.deptCode} - ${infos.dept}`;
+            document.getElementById('info-commune').textContent = `Code INSEE : ${infos.communeCode}`;
+            document.getElementById('info-ordre').textContent = infos.ordre;
+
+            if (cleAttendue === cleFournie) {
+                nirGroup.classList.add('fr-input-group--valid');
+                statusAlert.className = 'fr-alert fr-alert--success fr-mb-3w';
+                statusMessage.innerHTML = `
+                    <strong>Numéro valide</strong><br>
+                    La clé de contrôle est correcte (${cleFournie}).
+                `;
+                document.getElementById('info-cle').innerHTML = `${cleFournie} <span class="fr-badge fr-badge--success fr-badge--sm">Valide</span>`;
+            } else {
+                nirGroup.classList.add('fr-input-group--error');
+                statusAlert.className = 'fr-alert fr-alert--error fr-mb-3w';
+                statusMessage.innerHTML = `
+                    <strong>Clé de contrôle incorrecte</strong><br>
+                    Clé fournie : ${cleFournie}<br>
+                    Clé attendue : ${cleAttendue}
+                `;
+                document.getElementById('info-cle').innerHTML = `${cleFournie} <span class="fr-badge fr-badge--error fr-badge--sm">Invalide (attendu: ${cleAttendue})</span>`;
+            }
+        }
+
+        // Effacer le formulaire
+        function effacer() {
+            document.getElementById('nir-input').value = '';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('nir-group').classList.remove('fr-input-group--error', 'fr-input-group--valid');
+            document.getElementById('nir-input').focus();
+        }
+
+        // Tester un exemple
+        function testerExemple(nir) {
+            document.getElementById('nir-input').value = nir;
+            verifierNIR();
+        }
+
+        // Vérification en temps réel (optionnel)
+        document.getElementById('nir-input').addEventListener('input', function(e) {
+            // Permettre uniquement chiffres et lettres A/B (pour Corse)
+            this.value = this.value.replace(/[^0-9ABab]/g, '').toUpperCase();
+        });
+
+        // Vérification sur Enter
+        document.getElementById('nir-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifierNIR();
+            }
+        });
+
+        // Theme handling
+        document.querySelectorAll('input[name="fr-radios-theme"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                document.documentElement.setAttribute('data-fr-scheme', this.value);
+                localStorage.setItem('theme', this.value);
+            });
+        });
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'system';
+        document.querySelector(`input[name="fr-radios-theme"][value="${savedTheme}"]`).checked = true;
+        document.documentElement.setAttribute('data-fr-scheme', savedTheme);
+    </script>
+</body>
+</html>
