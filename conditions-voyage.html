@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="fr" data-fr-scheme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000091">
+    <title>Conditions de voyage international - Service Public</title>
+
+    <!-- Anti-flash dark mode -->
+    <script>
+        const scheme = localStorage.getItem('scheme') || 'system';
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = scheme === 'dark' || (scheme === 'system' && prefersDark);
+        document.documentElement.setAttribute('data-fr-scheme', isDark ? 'dark' : 'light');
+    </script>
+
+    <!-- DSFR CSS -->
+    <link rel="stylesheet" href="node_modules/@gouvfr/dsfr/dist/dsfr.min.css">
+    <link rel="stylesheet" href="node_modules/@gouvfr/dsfr/dist/utility/utility.min.css">
+
+    <style>
+        .country-card {
+            background: var(--background-default-grey);
+            border: 1px solid var(--border-default-grey);
+            border-radius: 4px;
+            padding: 1.5rem;
+        }
+        .country-flag {
+            font-size: 3rem;
+            line-height: 1;
+        }
+        .requirement-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+        .requirement-badge--success {
+            background: var(--background-contrast-success);
+            color: var(--text-default-success);
+        }
+        .requirement-badge--warning {
+            background: var(--background-contrast-warning);
+            color: var(--text-default-warning);
+        }
+        .requirement-badge--error {
+            background: var(--background-contrast-error);
+            color: var(--text-default-error);
+        }
+        .requirement-badge--info {
+            background: var(--background-contrast-info);
+            color: var(--text-default-info);
+        }
+        .info-card {
+            background: var(--background-alt-grey);
+            padding: 1.5rem;
+            border-radius: 4px;
+            height: 100%;
+        }
+        .info-card__icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-default-grey);
+        }
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+        .checklist-icon {
+            flex-shrink: 0;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+        .checklist-icon--required {
+            background: var(--background-contrast-error);
+            color: var(--text-default-error);
+        }
+        .checklist-icon--recommended {
+            background: var(--background-contrast-warning);
+            color: var(--text-default-warning);
+        }
+        .checklist-icon--optional {
+            background: var(--background-contrast-info);
+            color: var(--text-default-info);
+        }
+        .advisory-level {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+        .advisory-level--green {
+            background: var(--background-contrast-success);
+            border-left: 4px solid var(--border-plain-success);
+        }
+        .advisory-level--yellow {
+            background: var(--background-contrast-warning);
+            border-left: 4px solid var(--border-plain-warning);
+        }
+        .advisory-level--orange {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+        }
+        .advisory-level--red {
+            background: var(--background-contrast-error);
+            border-left: 4px solid var(--border-plain-error);
+        }
+        #results-section {
+            display: none;
+        }
+        #results-section.visible {
+            display: block;
+        }
+        .search-highlight {
+            background: var(--background-contrast-info);
+            padding: 0.125rem 0.25rem;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip links -->
+    <div class="fr-skiplinks">
+        <nav class="fr-container" role="navigation" aria-label="Accès rapide">
+            <ul class="fr-skiplinks__list">
+                <li><a class="fr-link" href="#search">Recherche</a></li>
+                <li><a class="fr-link" href="#results">Résultats</a></li>
+                <li><a class="fr-link" href="#footer">Pied de page</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Header -->
+    <header role="banner" class="fr-header">
+        <div class="fr-header__body">
+            <div class="fr-container">
+                <div class="fr-header__body-row">
+                    <div class="fr-header__brand fr-enlarge-link">
+                        <div class="fr-header__brand-top">
+                            <div class="fr-header__logo">
+                                <p class="fr-logo">République<br>Française</p>
+                            </div>
+                            <div class="fr-header__navbar">
+                                <button class="fr-btn--menu fr-btn" data-fr-opened="false" aria-controls="modal-menu" aria-haspopup="menu" id="btn-menu" title="Menu">Menu</button>
+                            </div>
+                        </div>
+                        <div class="fr-header__service">
+                            <a href="/" title="Accueil">
+                                <p class="fr-header__service-title">Conditions de Voyage</p>
+                            </a>
+                            <p class="fr-header__service-tagline">Préparez votre voyage à l'international</p>
+                        </div>
+                    </div>
+                    <div class="fr-header__tools">
+                        <div class="fr-header__tools-links">
+                            <ul class="fr-btns-group">
+                                <li>
+                                    <button class="fr-btn fr-icon-theme-fill" aria-controls="fr-theme-modal" data-fr-opened="false">
+                                        Paramètres d'affichage
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="fr-header__menu fr-modal" id="modal-menu" aria-labelledby="btn-menu">
+            <div class="fr-container">
+                <button class="fr-btn--close fr-btn" aria-controls="modal-menu" title="Fermer">Fermer</button>
+                <nav class="fr-nav" role="navigation" aria-label="Menu principal">
+                    <ul class="fr-nav__list">
+                        <li class="fr-nav__item">
+                            <a class="fr-nav__link" href="index.html">Accueil</a>
+                        </li>
+                        <li class="fr-nav__item">
+                            <button class="fr-nav__btn" aria-expanded="false" aria-controls="nav-services-voyage">
+                                Services
+                            </button>
+                            <div class="fr-collapse fr-menu" id="nav-services-voyage">
+                                <ul class="fr-menu__list">
+                                    <li>
+                                        <a class="fr-nav__link" href="simulateur-salaire.html">Simulateur de salaire</a>
+                                    </li>
+                                    <li>
+                                        <a class="fr-nav__link" href="conditions-voyage.html" aria-current="page">Conditions de voyage</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main role="main" id="content">
+        <!-- Hero -->
+        <section class="fr-py-6w" style="background-color: var(--background-alt-blue-france);">
+            <div class="fr-container">
+                <h1>Vérifiez les conditions de voyage</h1>
+                <p class="fr-text--lead">
+                    Consultez les formalités d'entrée, visas, vaccinations et conseils aux voyageurs
+                    pour votre destination. Informations à jour pour les ressortissants français.
+                </p>
+            </div>
+        </section>
+
+        <!-- Search form -->
+        <section class="fr-py-6w" id="search">
+            <div class="fr-container">
+                <div class="fr-grid-row fr-grid-row--center">
+                    <div class="fr-col-12 fr-col-lg-8">
+                        <div class="fr-card">
+                            <div class="fr-card__body">
+                                <div class="fr-card__content">
+                                    <h2 class="fr-card__title">Rechercher une destination</h2>
+
+                                    <form id="travel-form">
+                                        <div class="fr-grid-row fr-grid-row--gutters">
+                                            <div class="fr-col-12 fr-col-md-6">
+                                                <div class="fr-select-group">
+                                                    <label class="fr-label" for="pays-depart">
+                                                        Pays de départ
+                                                    </label>
+                                                    <select class="fr-select" id="pays-depart" name="pays-depart">
+                                                        <option value="FR" selected>France</option>
+                                                        <option value="BE">Belgique</option>
+                                                        <option value="CH">Suisse</option>
+                                                        <option value="CA">Canada</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="fr-col-12 fr-col-md-6">
+                                                <div class="fr-select-group">
+                                                    <label class="fr-label" for="pays-destination">
+                                                        Pays de destination
+                                                        <span class="fr-hint-text">Sélectionnez votre destination</span>
+                                                    </label>
+                                                    <select class="fr-select" id="pays-destination" name="pays-destination" required>
+                                                        <option value="" selected disabled>Choisir un pays</option>
+                                                        <optgroup label="Europe">
+                                                            <option value="DE">Allemagne</option>
+                                                            <option value="ES">Espagne</option>
+                                                            <option value="IT">Italie</option>
+                                                            <option value="PT">Portugal</option>
+                                                            <option value="GB">Royaume-Uni</option>
+                                                            <option value="GR">Grèce</option>
+                                                            <option value="NL">Pays-Bas</option>
+                                                            <option value="BE">Belgique</option>
+                                                            <option value="CH">Suisse</option>
+                                                            <option value="AT">Autriche</option>
+                                                            <option value="PL">Pologne</option>
+                                                            <option value="CZ">République tchèque</option>
+                                                            <option value="HR">Croatie</option>
+                                                            <option value="HU">Hongrie</option>
+                                                            <option value="SE">Suède</option>
+                                                            <option value="NO">Norvège</option>
+                                                            <option value="DK">Danemark</option>
+                                                            <option value="FI">Finlande</option>
+                                                            <option value="IE">Irlande</option>
+                                                            <option value="RO">Roumanie</option>
+                                                        </optgroup>
+                                                        <optgroup label="Amérique du Nord">
+                                                            <option value="US">États-Unis</option>
+                                                            <option value="CA">Canada</option>
+                                                            <option value="MX">Mexique</option>
+                                                        </optgroup>
+                                                        <optgroup label="Amérique du Sud">
+                                                            <option value="BR">Brésil</option>
+                                                            <option value="AR">Argentine</option>
+                                                            <option value="CL">Chili</option>
+                                                            <option value="CO">Colombie</option>
+                                                            <option value="PE">Pérou</option>
+                                                        </optgroup>
+                                                        <optgroup label="Asie">
+                                                            <option value="JP">Japon</option>
+                                                            <option value="CN">Chine</option>
+                                                            <option value="TH">Thaïlande</option>
+                                                            <option value="VN">Vietnam</option>
+                                                            <option value="ID">Indonésie</option>
+                                                            <option value="IN">Inde</option>
+                                                            <option value="KR">Corée du Sud</option>
+                                                            <option value="SG">Singapour</option>
+                                                            <option value="MY">Malaisie</option>
+                                                            <option value="PH">Philippines</option>
+                                                            <option value="AE">Émirats arabes unis</option>
+                                                            <option value="IL">Israël</option>
+                                                            <option value="TR">Turquie</option>
+                                                        </optgroup>
+                                                        <optgroup label="Afrique">
+                                                            <option value="MA">Maroc</option>
+                                                            <option value="TN">Tunisie</option>
+                                                            <option value="EG">Égypte</option>
+                                                            <option value="SN">Sénégal</option>
+                                                            <option value="CI">Côte d'Ivoire</option>
+                                                            <option value="ZA">Afrique du Sud</option>
+                                                            <option value="KE">Kenya</option>
+                                                            <option value="TZ">Tanzanie</option>
+                                                            <option value="MU">Maurice</option>
+                                                            <option value="MG">Madagascar</option>
+                                                        </optgroup>
+                                                        <optgroup label="Océanie">
+                                                            <option value="AU">Australie</option>
+                                                            <option value="NZ">Nouvelle-Zélande</option>
+                                                            <option value="PF">Polynésie française</option>
+                                                            <option value="NC">Nouvelle-Calédonie</option>
+                                                        </optgroup>
+                                                        <optgroup label="Caraïbes">
+                                                            <option value="CU">Cuba</option>
+                                                            <option value="DO">République dominicaine</option>
+                                                            <option value="GP">Guadeloupe</option>
+                                                            <option value="MQ">Martinique</option>
+                                                        </optgroup>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="fr-grid-row fr-grid-row--gutters fr-mt-2w">
+                                            <div class="fr-col-12 fr-col-md-6">
+                                                <div class="fr-input-group">
+                                                    <label class="fr-label" for="date-depart">
+                                                        Date de départ prévue
+                                                        <span class="fr-hint-text">Optionnel</span>
+                                                    </label>
+                                                    <input class="fr-input" type="date" id="date-depart" name="date-depart">
+                                                </div>
+                                            </div>
+                                            <div class="fr-col-12 fr-col-md-6">
+                                                <div class="fr-input-group">
+                                                    <label class="fr-label" for="duree-sejour">
+                                                        Durée du séjour
+                                                        <span class="fr-hint-text">En jours</span>
+                                                    </label>
+                                                    <input class="fr-input" type="number" id="duree-sejour" name="duree-sejour" min="1" max="365" value="14">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <fieldset class="fr-fieldset fr-mt-3w">
+                                            <legend class="fr-fieldset__legend fr-text--regular">
+                                                Type de voyage
+                                            </legend>
+                                            <div class="fr-fieldset__content">
+                                                <div class="fr-radio-group fr-radio-group--inline">
+                                                    <input type="radio" id="type-tourisme" name="type-voyage" value="tourisme" checked>
+                                                    <label class="fr-label" for="type-tourisme">Tourisme</label>
+                                                </div>
+                                                <div class="fr-radio-group fr-radio-group--inline">
+                                                    <input type="radio" id="type-affaires" name="type-voyage" value="affaires">
+                                                    <label class="fr-label" for="type-affaires">Affaires</label>
+                                                </div>
+                                                <div class="fr-radio-group fr-radio-group--inline">
+                                                    <input type="radio" id="type-etudes" name="type-voyage" value="etudes">
+                                                    <label class="fr-label" for="type-etudes">Études</label>
+                                                </div>
+                                                <div class="fr-radio-group fr-radio-group--inline">
+                                                    <input type="radio" id="type-transit" name="type-voyage" value="transit">
+                                                    <label class="fr-label" for="type-transit">Transit</label>
+                                                </div>
+                                            </div>
+                                        </fieldset>
+
+                                        <div class="fr-btns-group fr-mt-4w">
+                                            <button class="fr-btn fr-icon-search-line fr-btn--icon-left" type="submit">
+                                                Rechercher les conditions
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results section -->
+        <section class="fr-py-6w" style="background-color: var(--background-alt-grey);" id="results-section">
+            <div class="fr-container">
+                <!-- Country header -->
+                <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--middle fr-mb-4w">
+                    <div class="fr-col-auto">
+                        <span class="country-flag" id="result-flag">🇯🇵</span>
+                    </div>
+                    <div class="fr-col">
+                        <h2 class="fr-mb-0" id="result-country-name">Japon</h2>
+                        <p class="fr-text--sm fr-mb-0" id="result-trip-info">Tourisme • 14 jours</p>
+                    </div>
+                    <div class="fr-col-auto">
+                        <p class="fr-badge fr-badge--info" id="result-last-update">Mis à jour le 28/11/2024</p>
+                    </div>
+                </div>
+
+                <!-- Travel advisory -->
+                <div id="advisory-container" class="fr-mb-4w">
+                    <h3>Conseils aux voyageurs</h3>
+                    <div class="advisory-level advisory-level--green" id="advisory-box">
+                        <div class="fr-grid-row fr-grid-row--middle">
+                            <div class="fr-col-auto fr-mr-2w">
+                                <span class="fr-icon-checkbox-circle-fill" aria-hidden="true"></span>
+                            </div>
+                            <div class="fr-col">
+                                <p class="fr-text--bold fr-mb-0" id="advisory-title">Vigilance normale</p>
+                                <p class="fr-text--sm fr-mb-0" id="advisory-desc">Pas de restriction particulière pour ce pays.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main requirements grid -->
+                <div class="fr-grid-row fr-grid-row--gutters">
+                    <!-- Visa -->
+                    <div class="fr-col-12 fr-col-md-6 fr-col-lg-3">
+                        <div class="info-card">
+                            <div class="info-card__icon">
+                                <span class="fr-icon-passport-line" aria-hidden="true"></span>
+                            </div>
+                            <h3 class="fr-h6">Visa</h3>
+                            <div id="visa-badge" class="requirement-badge requirement-badge--success fr-mb-2w">
+                                <span class="fr-icon-checkbox-circle-fill fr-icon--sm" aria-hidden="true"></span>
+                                Non requis
+                            </div>
+                            <p class="fr-text--sm" id="visa-details">
+                                Exemption de visa pour les séjours touristiques jusqu'à 90 jours.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Passport -->
+                    <div class="fr-col-12 fr-col-md-6 fr-col-lg-3">
+                        <div class="info-card">
+                            <div class="info-card__icon">
+                                <span class="fr-icon-account-box-line" aria-hidden="true"></span>
+                            </div>
+                            <h3 class="fr-h6">Passeport</h3>
+                            <div id="passport-badge" class="requirement-badge requirement-badge--warning fr-mb-2w">
+                                <span class="fr-icon-alert-fill fr-icon--sm" aria-hidden="true"></span>
+                                Obligatoire
+                            </div>
+                            <p class="fr-text--sm" id="passport-details">
+                                Passeport valide pour la durée du séjour. Validité minimale recommandée : 6 mois.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Health -->
+                    <div class="fr-col-12 fr-col-md-6 fr-col-lg-3">
+                        <div class="info-card">
+                            <div class="info-card__icon">
+                                <span class="fr-icon-heart-pulse-line" aria-hidden="true"></span>
+                            </div>
+                            <h3 class="fr-h6">Santé</h3>
+                            <div id="health-badge" class="requirement-badge requirement-badge--info fr-mb-2w">
+                                <span class="fr-icon-information-fill fr-icon--sm" aria-hidden="true"></span>
+                                Recommandations
+                            </div>
+                            <p class="fr-text--sm" id="health-details">
+                                Vaccins universels à jour. Aucun vaccin obligatoire.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Currency -->
+                    <div class="fr-col-12 fr-col-md-6 fr-col-lg-3">
+                        <div class="info-card">
+                            <div class="info-card__icon">
+                                <span class="fr-icon-money-euro-circle-line" aria-hidden="true"></span>
+                            </div>
+                            <h3 class="fr-h6">Devise</h3>
+                            <div id="currency-badge" class="requirement-badge requirement-badge--info fr-mb-2w">
+                                <span class="fr-icon-information-fill fr-icon--sm" aria-hidden="true"></span>
+                                Info
+                            </div>
+                            <p class="fr-text--sm" id="currency-details">
+                                Yen japonais (JPY). 1€ ≈ 160 JPY. CB acceptées.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detailed checklist -->
+                <div class="fr-grid-row fr-grid-row--gutters fr-mt-4w">
+                    <div class="fr-col-12 fr-col-lg-6">
+                        <div class="fr-card">
+                            <div class="fr-card__body">
+                                <div class="fr-card__content">
+                                    <h3 class="fr-card__title">
+                                        <span class="fr-icon-file-list-line fr-mr-2w" aria-hidden="true"></span>
+                                        Documents requis
+                                    </h3>
+                                    <div id="documents-checklist">
+                                        <div class="checklist-item">
+                                            <span class="checklist-icon checklist-icon--required">!</span>
+                                            <div>
+                                                <p class="fr-text--bold fr-mb-0">Passeport biométrique</p>
+                                                <p class="fr-text--sm fr-mb-0">Valide pour la durée du séjour minimum</p>
+                                            </div>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <span class="checklist-icon checklist-icon--required">!</span>
+                                            <div>
+                                                <p class="fr-text--bold fr-mb-0">Billet retour</p>
+                                                <p class="fr-text--sm fr-mb-0">Preuve de sortie du territoire</p>
+                                            </div>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <span class="checklist-icon checklist-icon--recommended">~</span>
+                                            <div>
+                                                <p class="fr-text--bold fr-mb-0">Justificatif d'hébergement</p>
+                                                <p class="fr-text--sm fr-mb-0">Réservation hôtel ou adresse de séjour</p>
+                                            </div>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <span class="checklist-icon checklist-icon--recommended">~</span>
+                                            <div>
+                                                <p class="fr-text--bold fr-mb-0">Assurance voyage</p>
+                                                <p class="fr-text--sm fr-mb-0">Couvrant frais médicaux et rapatriement</p>
+                                            </div>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <span class="checklist-icon checklist-icon--optional">i</span>
+                                            <div>
+                                                <p class="fr-text--bold fr-mb-0">Permis international</p>
+                                                <p class="fr-text--sm fr-mb-0">Si vous prévoyez de conduire</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="fr-mt-3w">
+                                        <p class="fr-text--sm">
+                                            <span class="checklist-icon checklist-icon--required fr-mr-1w" style="display: inline-flex; width: 18px; height: 18px; font-size: 0.75rem;">!</span> Obligatoire
+                                            <span class="checklist-icon checklist-icon--recommended fr-mr-1w fr-ml-2w" style="display: inline-flex; width: 18px; height: 18px; font-size: 0.75rem;">~</span> Recommandé
+                                            <span class="checklist-icon checklist-icon--optional fr-mr-1w fr-ml-2w" style="display: inline-flex; width: 18px; height: 18px; font-size: 0.75rem;">i</span> Optionnel
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="fr-col-12 fr-col-lg-6">
+                        <div class="fr-card">
+                            <div class="fr-card__body">
+                                <div class="fr-card__content">
+                                    <h3 class="fr-card__title">
+                                        <span class="fr-icon-syringe-line fr-mr-2w" aria-hidden="true"></span>
+                                        Vaccinations
+                                    </h3>
+                                    <div id="vaccines-checklist">
+                                        <div class="checklist-item">
+                                            <span class="checklist-icon checklist-icon--recommended">~</span>
+                                            <div>
+                                                <p class="fr-text--bold fr-mb-0">DTP (Diphtérie, Tétanos, Polio)</p>
+                                                <p class="fr-text--sm fr-mb-0">À jour - Rappel tous les 20 ans</p>
+                                            </div>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <span class="checklist-icon checklist-icon--recommended">~</span>
+                                            <div>
+                                                <p class="fr-text--bold fr-mb-0">Hépatite A</p>
+                                                <p class="fr-text--sm fr-mb-0">Recommandé pour tous les voyageurs</p>
+                                            </div>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <span class="checklist-icon checklist-icon--optional">i</span>
+                                            <div>
+                                                <p class="fr-text--bold fr-mb-0">Hépatite B</p>
+                                                <p class="fr-text--sm fr-mb-0">Pour séjours longs ou répétés</p>
+                                            </div>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <span class="checklist-icon checklist-icon--optional">i</span>
+                                            <div>
+                                                <p class="fr-text--bold fr-mb-0">Encéphalite japonaise</p>
+                                                <p class="fr-text--sm fr-mb-0">Zones rurales, séjours prolongés</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="fr-alert fr-alert--info fr-alert--sm fr-mt-3w">
+                                        <p>Consultez votre médecin ou un centre de vaccination internationale 4 à 6 semaines avant le départ.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Practical info -->
+                <div class="fr-grid-row fr-grid-row--gutters fr-mt-4w">
+                    <div class="fr-col-12">
+                        <div class="fr-card">
+                            <div class="fr-card__body">
+                                <div class="fr-card__content">
+                                    <h3 class="fr-card__title">
+                                        <span class="fr-icon-information-line fr-mr-2w" aria-hidden="true"></span>
+                                        Informations pratiques
+                                    </h3>
+
+                                    <div class="fr-grid-row fr-grid-row--gutters">
+                                        <div class="fr-col-12 fr-col-md-4">
+                                            <h4 class="fr-h6">Contacts utiles</h4>
+                                            <ul class="fr-raw-list">
+                                                <li class="fr-mb-2v">
+                                                    <span class="fr-icon-phone-line fr-mr-1w" aria-hidden="true"></span>
+                                                    <strong>Urgences :</strong> <span id="emergency-number">110 / 119</span>
+                                                </li>
+                                                <li class="fr-mb-2v">
+                                                    <span class="fr-icon-home-4-line fr-mr-1w" aria-hidden="true"></span>
+                                                    <strong>Ambassade :</strong> <span id="embassy-phone">+81 3 5798 6000</span>
+                                                </li>
+                                                <li>
+                                                    <span class="fr-icon-global-line fr-mr-1w" aria-hidden="true"></span>
+                                                    <strong>Indicatif :</strong> <span id="country-code">+81</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="fr-col-12 fr-col-md-4">
+                                            <h4 class="fr-h6">Décalage & climat</h4>
+                                            <ul class="fr-raw-list">
+                                                <li class="fr-mb-2v">
+                                                    <span class="fr-icon-time-line fr-mr-1w" aria-hidden="true"></span>
+                                                    <strong>Fuseau :</strong> <span id="timezone">UTC+9 (Paris +8h)</span>
+                                                </li>
+                                                <li class="fr-mb-2v">
+                                                    <span class="fr-icon-sun-line fr-mr-1w" aria-hidden="true"></span>
+                                                    <strong>Climat :</strong> <span id="climate">Tempéré, 4 saisons</span>
+                                                </li>
+                                                <li>
+                                                    <span class="fr-icon-plug-line fr-mr-1w" aria-hidden="true"></span>
+                                                    <strong>Électricité :</strong> <span id="electricity">100V, Type A/B</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                        <div class="fr-col-12 fr-col-md-4">
+                                            <h4 class="fr-h6">Douanes</h4>
+                                            <ul class="fr-raw-list">
+                                                <li class="fr-mb-2v">
+                                                    <span class="fr-icon-shopping-bag-line fr-mr-1w" aria-hidden="true"></span>
+                                                    <strong>Franchise :</strong> <span id="customs-limit">200 000 JPY</span>
+                                                </li>
+                                                <li class="fr-mb-2v">
+                                                    <span class="fr-icon-goblet-line fr-mr-1w" aria-hidden="true"></span>
+                                                    <strong>Alcool :</strong> <span id="alcohol-limit">3 bouteilles (760ml)</span>
+                                                </li>
+                                                <li>
+                                                    <span class="fr-icon-leaf-line fr-mr-1w" aria-hidden="true"></span>
+                                                    <strong>Tabac :</strong> <span id="tobacco-limit">400 cigarettes</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="fr-btns-group fr-btns-group--inline-lg fr-mt-4w">
+                    <a class="fr-btn fr-btn--secondary fr-icon-external-link-line fr-btn--icon-right" href="#" id="link-diplomatie" target="_blank" rel="noopener">
+                        France Diplomatie
+                    </a>
+                    <a class="fr-btn fr-btn--secondary fr-icon-external-link-line fr-btn--icon-right" href="#" id="link-embassy" target="_blank" rel="noopener">
+                        Ambassade de France
+                    </a>
+                    <button class="fr-btn fr-btn--tertiary fr-icon-printer-line fr-btn--icon-left" onclick="window.print()">
+                        Imprimer
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Default content (no search) -->
+        <section class="fr-py-6w" style="background-color: var(--background-alt-grey);" id="default-content">
+            <div class="fr-container">
+                <h2>Destinations populaires</h2>
+                <div class="fr-grid-row fr-grid-row--gutters">
+                    <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
+                        <div class="fr-card fr-enlarge-link fr-card--horizontal-tier">
+                            <div class="fr-card__body">
+                                <div class="fr-card__content">
+                                    <h3 class="fr-card__title">
+                                        <a href="#" class="popular-destination" data-country="ES">Espagne</a>
+                                    </h3>
+                                    <p class="fr-card__desc">UE - Pas de visa</p>
+                                </div>
+                            </div>
+                            <div class="fr-card__header">
+                                <div class="fr-card__img">
+                                    <span style="font-size: 3rem;">🇪🇸</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
+                        <div class="fr-card fr-enlarge-link fr-card--horizontal-tier">
+                            <div class="fr-card__body">
+                                <div class="fr-card__content">
+                                    <h3 class="fr-card__title">
+                                        <a href="#" class="popular-destination" data-country="US">États-Unis</a>
+                                    </h3>
+                                    <p class="fr-card__desc">ESTA requis</p>
+                                </div>
+                            </div>
+                            <div class="fr-card__header">
+                                <div class="fr-card__img">
+                                    <span style="font-size: 3rem;">🇺🇸</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
+                        <div class="fr-card fr-enlarge-link fr-card--horizontal-tier">
+                            <div class="fr-card__body">
+                                <div class="fr-card__content">
+                                    <h3 class="fr-card__title">
+                                        <a href="#" class="popular-destination" data-country="JP">Japon</a>
+                                    </h3>
+                                    <p class="fr-card__desc">Pas de visa (90j)</p>
+                                </div>
+                            </div>
+                            <div class="fr-card__header">
+                                <div class="fr-card__img">
+                                    <span style="font-size: 3rem;">🇯🇵</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fr-col-12 fr-col-sm-6 fr-col-lg-3">
+                        <div class="fr-card fr-enlarge-link fr-card--horizontal-tier">
+                            <div class="fr-card__body">
+                                <div class="fr-card__content">
+                                    <h3 class="fr-card__title">
+                                        <a href="#" class="popular-destination" data-country="TH">Thaïlande</a>
+                                    </h3>
+                                    <p class="fr-card__desc">Pas de visa (30j)</p>
+                                </div>
+                            </div>
+                            <div class="fr-card__header">
+                                <div class="fr-card__img">
+                                    <span style="font-size: 3rem;">🇹🇭</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="fr-grid-row fr-grid-row--gutters fr-mt-6w">
+                    <div class="fr-col-12 fr-col-lg-8">
+                        <h2>Conseils avant le départ</h2>
+                        <div class="fr-accordions-group">
+                            <section class="fr-accordion">
+                                <h3 class="fr-accordion__title">
+                                    <button class="fr-accordion__btn" aria-expanded="false" aria-controls="acc-passport">
+                                        Vérifiez la validité de votre passeport
+                                    </button>
+                                </h3>
+                                <div class="fr-collapse" id="acc-passport">
+                                    <p>De nombreux pays exigent un passeport valide <strong>6 mois après la date de retour</strong>. Vérifiez cette condition avant de réserver votre voyage.</p>
+                                    <ul>
+                                        <li>Délai de renouvellement : 2 à 4 semaines (plus en période estivale)</li>
+                                        <li>Coût : 86€ pour un adulte</li>
+                                        <li>Faites votre demande sur <a href="https://passeport.ants.gouv.fr" target="_blank" rel="noopener">passeport.ants.gouv.fr</a></li>
+                                    </ul>
+                                </div>
+                            </section>
+                            <section class="fr-accordion">
+                                <h3 class="fr-accordion__title">
+                                    <button class="fr-accordion__btn" aria-expanded="false" aria-controls="acc-insurance">
+                                        Souscrivez une assurance voyage
+                                    </button>
+                                </h3>
+                                <div class="fr-collapse" id="acc-insurance">
+                                    <p>L'assurance voyage est <strong>fortement recommandée</strong>, voire obligatoire dans certains pays. Elle doit couvrir :</p>
+                                    <ul>
+                                        <li>Frais médicaux et hospitalisation (min. 150 000€ pour les USA)</li>
+                                        <li>Rapatriement sanitaire</li>
+                                        <li>Responsabilité civile à l'étranger</li>
+                                        <li>Annulation / interruption de voyage</li>
+                                        <li>Perte / vol de bagages</li>
+                                    </ul>
+                                    <p>Vérifiez si votre carte bancaire inclut une assurance voyage (souvent limitée).</p>
+                                </div>
+                            </section>
+                            <section class="fr-accordion">
+                                <h3 class="fr-accordion__title">
+                                    <button class="fr-accordion__btn" aria-expanded="false" aria-controls="acc-register">
+                                        Inscrivez-vous sur Ariane
+                                    </button>
+                                </h3>
+                                <div class="fr-collapse" id="acc-register">
+                                    <p><strong>Ariane</strong> est le service gratuit du ministère des Affaires étrangères qui vous permet de :</p>
+                                    <ul>
+                                        <li>Recevoir des alertes sécurité pour votre destination</li>
+                                        <li>Être localisé en cas de crise</li>
+                                        <li>Faciliter les opérations de secours si nécessaire</li>
+                                    </ul>
+                                    <a class="fr-btn fr-btn--secondary fr-btn--sm fr-mt-2w" href="https://pastel.diplomatie.gouv.fr/fildariane" target="_blank" rel="noopener">
+                                        S'inscrire sur Ariane
+                                    </a>
+                                </div>
+                            </section>
+                            <section class="fr-accordion">
+                                <h3 class="fr-accordion__title">
+                                    <button class="fr-accordion__btn" aria-expanded="false" aria-controls="acc-health">
+                                        Préparez votre santé
+                                    </button>
+                                </h3>
+                                <div class="fr-collapse" id="acc-health">
+                                    <p>Consultez un médecin ou un centre de vaccination internationale <strong>4 à 6 semaines avant le départ</strong> :</p>
+                                    <ul>
+                                        <li>Mise à jour des vaccins universels (DTP, ROR...)</li>
+                                        <li>Vaccins recommandés selon la destination</li>
+                                        <li>Traitement antipaludéen si nécessaire</li>
+                                        <li>Constitution d'une trousse à pharmacie</li>
+                                    </ul>
+                                    <p>Emportez vos ordonnances (avec DCI) et un stock suffisant de médicaments.</p>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                    <div class="fr-col-12 fr-col-lg-4">
+                        <div class="fr-callout">
+                            <h3 class="fr-callout__title">Sources officielles</h3>
+                            <p class="fr-callout__text">
+                                Pour des informations à jour et officielles, consultez :
+                            </p>
+                            <ul class="fr-raw-list">
+                                <li class="fr-mb-2w">
+                                    <a class="fr-link fr-icon-external-link-line fr-link--icon-right" href="https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/" target="_blank" rel="noopener">
+                                        France Diplomatie
+                                    </a>
+                                </li>
+                                <li class="fr-mb-2w">
+                                    <a class="fr-link fr-icon-external-link-line fr-link--icon-right" href="https://www.service-public.fr/particuliers/vosdroits/N360" target="_blank" rel="noopener">
+                                        Service-Public.fr
+                                    </a>
+                                </li>
+                                <li class="fr-mb-2w">
+                                    <a class="fr-link fr-icon-external-link-line fr-link--icon-right" href="https://www.pasteur.fr/fr/centre-medical/preparer-son-voyage" target="_blank" rel="noopener">
+                                        Institut Pasteur
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="fr-link fr-icon-external-link-line fr-link--icon-right" href="https://www.douane.gouv.fr/" target="_blank" rel="noopener">
+                                        Douanes françaises
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="fr-footer" role="contentinfo" id="footer">
+        <div class="fr-container">
+            <div class="fr-footer__body">
+                <div class="fr-footer__brand fr-enlarge-link">
+                    <a href="/" title="Retour à l'accueil">
+                        <p class="fr-logo">République<br>Française</p>
+                    </a>
+                </div>
+                <div class="fr-footer__content">
+                    <p class="fr-footer__content-desc">
+                        Informations indicatives - Vérifiez toujours les conditions officielles auprès du pays de destination.
+                    </p>
+                    <ul class="fr-footer__content-list">
+                        <li class="fr-footer__content-item">
+                            <a class="fr-footer__content-link" href="https://www.diplomatie.gouv.fr" target="_blank" rel="noopener">diplomatie.gouv.fr</a>
+                        </li>
+                        <li class="fr-footer__content-item">
+                            <a class="fr-footer__content-link" href="https://www.service-public.fr" target="_blank" rel="noopener">service-public.fr</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fr-footer__bottom">
+                <ul class="fr-footer__bottom-list">
+                    <li class="fr-footer__bottom-item">
+                        <a class="fr-footer__bottom-link" href="#">Accessibilité : partiellement conforme</a>
+                    </li>
+                    <li class="fr-footer__bottom-item">
+                        <a class="fr-footer__bottom-link" href="#">Mentions légales</a>
+                    </li>
+                </ul>
+                <div class="fr-footer__bottom-copy">
+                    <p>Sauf mention explicite de propriété intellectuelle détenue par des tiers, les contenus de ce site sont proposés sous
+                        <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener">licence etalab-2.0</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Theme modal -->
+    <dialog id="fr-theme-modal" class="fr-modal" aria-labelledby="fr-theme-modal-title">
+        <div class="fr-container fr-container--fluid fr-container-md">
+            <div class="fr-grid-row fr-grid-row--center">
+                <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+                    <div class="fr-modal__body">
+                        <div class="fr-modal__header">
+                            <button class="fr-btn--close fr-btn" aria-controls="fr-theme-modal" title="Fermer">Fermer</button>
+                        </div>
+                        <div class="fr-modal__content">
+                            <h1 id="fr-theme-modal-title" class="fr-modal__title">Paramètres d'affichage</h1>
+                            <fieldset class="fr-fieldset">
+                                <legend class="fr-fieldset__legend fr-text--regular">Choisissez un thème</legend>
+                                <div class="fr-fieldset__content">
+                                    <div class="fr-radio-group fr-radio-rich">
+                                        <input type="radio" id="fr-radios-theme-light" name="fr-radios-theme" value="light">
+                                        <label class="fr-label" for="fr-radios-theme-light">Thème clair</label>
+                                    </div>
+                                    <div class="fr-radio-group fr-radio-rich">
+                                        <input type="radio" id="fr-radios-theme-dark" name="fr-radios-theme" value="dark">
+                                        <label class="fr-label" for="fr-radios-theme-dark">Thème sombre</label>
+                                    </div>
+                                    <div class="fr-radio-group fr-radio-rich">
+                                        <input type="radio" id="fr-radios-theme-system" name="fr-radios-theme" value="system" checked>
+                                        <label class="fr-label" for="fr-radios-theme-system">Système</label>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- DSFR JS -->
+    <script type="module" src="node_modules/@gouvfr/dsfr/dist/dsfr.module.min.js"></script>
+    <script nomodule src="node_modules/@gouvfr/dsfr/dist/dsfr.nomodule.min.js"></script>
+
+    <!-- Travel data and logic -->
+    <script>
+        // Country data (sample - in production, this would come from an API)
+        const COUNTRIES_DATA = {
+            // Europe - Schengen
+            'DE': {
+                name: 'Allemagne', flag: '🇩🇪', region: 'europe-schengen',
+                visa: { required: false, type: 'none', duration: 'illimité', details: 'Libre circulation UE/Schengen. CNI ou passeport valide.' },
+                passport: { required: false, validity: 0, details: 'Carte d\'identité ou passeport en cours de validité.' },
+                health: { vaccines: [], recommendations: ['DTP à jour'], details: 'Carte Européenne d\'Assurance Maladie (CEAM) recommandée.' },
+                currency: { code: 'EUR', name: 'Euro', rate: 1, details: 'Zone euro. CB largement acceptées.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Pas de restriction particulière.' },
+                emergency: '112', embassy: '+49 30 590 03 90 00', code: '+49',
+                timezone: 'UTC+1 (Paris)', climate: 'Tempéré continental', electricity: '230V, Type C/F',
+                customs: { limit: '10 000€', alcohol: 'Pas de limite UE', tobacco: '800 cigarettes (UE)' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/allemagne/', embassy: 'https://de.ambafrance.org/' }
+            },
+            'ES': {
+                name: 'Espagne', flag: '🇪🇸', region: 'europe-schengen',
+                visa: { required: false, type: 'none', duration: 'illimité', details: 'Libre circulation UE/Schengen. CNI ou passeport valide.' },
+                passport: { required: false, validity: 0, details: 'Carte d\'identité ou passeport en cours de validité.' },
+                health: { vaccines: [], recommendations: ['DTP à jour'], details: 'CEAM recommandée. Attention aux coups de chaleur en été.' },
+                currency: { code: 'EUR', name: 'Euro', rate: 1, details: 'Zone euro. CB largement acceptées.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination sûre. Attention aux pickpockets dans les zones touristiques.' },
+                emergency: '112', embassy: '+34 91 423 89 00', code: '+34',
+                timezone: 'UTC+1 (Paris)', climate: 'Méditerranéen / Continental', electricity: '230V, Type C/F',
+                customs: { limit: '10 000€', alcohol: 'Pas de limite UE', tobacco: '800 cigarettes (UE)' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/espagne/', embassy: 'https://es.ambafrance.org/' }
+            },
+            'IT': {
+                name: 'Italie', flag: '🇮🇹', region: 'europe-schengen',
+                visa: { required: false, type: 'none', duration: 'illimité', details: 'Libre circulation UE/Schengen. CNI ou passeport valide.' },
+                passport: { required: false, validity: 0, details: 'Carte d\'identité ou passeport en cours de validité.' },
+                health: { vaccines: [], recommendations: ['DTP à jour'], details: 'CEAM recommandée.' },
+                currency: { code: 'EUR', name: 'Euro', rate: 1, details: 'Zone euro. CB largement acceptées.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination sûre.' },
+                emergency: '112', embassy: '+39 06 68 60 11', code: '+39',
+                timezone: 'UTC+1 (Paris)', climate: 'Méditerranéen', electricity: '230V, Type C/F/L',
+                customs: { limit: '10 000€', alcohol: 'Pas de limite UE', tobacco: '800 cigarettes (UE)' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/italie/', embassy: 'https://it.ambafrance.org/' }
+            },
+            'PT': {
+                name: 'Portugal', flag: '🇵🇹', region: 'europe-schengen',
+                visa: { required: false, type: 'none', duration: 'illimité', details: 'Libre circulation UE/Schengen.' },
+                passport: { required: false, validity: 0, details: 'CNI ou passeport valide.' },
+                health: { vaccines: [], recommendations: ['DTP à jour'], details: 'CEAM recommandée.' },
+                currency: { code: 'EUR', name: 'Euro', rate: 1, details: 'Zone euro.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination sûre.' },
+                emergency: '112', embassy: '+351 21 393 91 00', code: '+351',
+                timezone: 'UTC+0 (Paris -1h)', climate: 'Méditerranéen / Océanique', electricity: '230V, Type C/F',
+                customs: { limit: '10 000€', alcohol: 'Pas de limite UE', tobacco: '800 cigarettes (UE)' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/portugal/', embassy: 'https://pt.ambafrance.org/' }
+            },
+            'GR': {
+                name: 'Grèce', flag: '🇬🇷', region: 'europe-schengen',
+                visa: { required: false, type: 'none', duration: 'illimité', details: 'Libre circulation UE/Schengen.' },
+                passport: { required: false, validity: 0, details: 'CNI ou passeport valide.' },
+                health: { vaccines: [], recommendations: ['DTP à jour', 'Hépatite A'], details: 'CEAM recommandée.' },
+                currency: { code: 'EUR', name: 'Euro', rate: 1, details: 'Zone euro.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Risque sismique et incendies en été.' },
+                emergency: '112', embassy: '+30 210 339 10 00', code: '+30',
+                timezone: 'UTC+2 (Paris +1h)', climate: 'Méditerranéen', electricity: '230V, Type C/F',
+                customs: { limit: '10 000€', alcohol: 'Pas de limite UE', tobacco: '800 cigarettes (UE)' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/grece/', embassy: 'https://gr.ambafrance.org/' }
+            },
+            // UK (post-Brexit)
+            'GB': {
+                name: 'Royaume-Uni', flag: '🇬🇧', region: 'europe',
+                visa: { required: false, type: 'none', duration: '6 mois', details: 'Pas de visa pour séjours < 6 mois. Passeport obligatoire depuis le Brexit.' },
+                passport: { required: true, validity: 6, details: 'Passeport obligatoire, valide pour la durée du séjour. CNI non acceptée.' },
+                health: { vaccines: [], recommendations: ['DTP à jour'], details: 'CEAM non valable. Assurance santé recommandée.' },
+                currency: { code: 'GBP', name: 'Livre sterling', rate: 0.86, details: '1€ ≈ 0.86 GBP. CB largement acceptées.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Niveau de menace terroriste "substantial".' },
+                emergency: '999', embassy: '+44 20 7073 1000', code: '+44',
+                timezone: 'UTC+0 (Paris -1h)', climate: 'Océanique tempéré', electricity: '230V, Type G (adaptateur requis)',
+                customs: { limit: '10 000 GBP', alcohol: '42L bière, 18L vin', tobacco: '200 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/royaume-uni/', embassy: 'https://uk.ambafrance.org/' }
+            },
+            'CH': {
+                name: 'Suisse', flag: '🇨🇭', region: 'europe-schengen',
+                visa: { required: false, type: 'none', duration: '90 jours', details: 'Espace Schengen. CNI ou passeport valide.' },
+                passport: { required: false, validity: 0, details: 'CNI ou passeport valide.' },
+                health: { vaccines: [], recommendations: ['DTP à jour'], details: 'CEAM acceptée. Assurance recommandée (coûts médicaux élevés).' },
+                currency: { code: 'CHF', name: 'Franc suisse', rate: 0.94, details: '1€ ≈ 0.94 CHF. Euro parfois accepté.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination très sûre.' },
+                emergency: '112', embassy: '+41 31 359 21 11', code: '+41',
+                timezone: 'UTC+1 (Paris)', climate: 'Alpin / Continental', electricity: '230V, Type C/J',
+                customs: { limit: '10 000 CHF', alcohol: '5L vin, 1L spiritueux', tobacco: '250 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/suisse/', embassy: 'https://ch.ambafrance.org/' }
+            },
+            // Americas
+            'US': {
+                name: 'États-Unis', flag: '🇺🇸', region: 'north-america',
+                visa: { required: true, type: 'ESTA', duration: '90 jours', details: 'ESTA obligatoire (21$ en ligne). Valable 2 ans. Visa B1/B2 pour séjours > 90j.' },
+                passport: { required: true, validity: 6, details: 'Passeport biométrique obligatoire, valide 6 mois après retour.' },
+                health: { vaccines: [], recommendations: ['DTP à jour', 'Hépatite A'], details: 'Assurance santé INDISPENSABLE (frais très élevés).' },
+                currency: { code: 'USD', name: 'Dollar US', rate: 1.05, details: '1€ ≈ 1.05 USD. CB acceptées partout.' },
+                advisory: { level: 'yellow', title: 'Vigilance renforcée', desc: 'Risque terroriste. Catastrophes naturelles selon les régions.' },
+                emergency: '911', embassy: '+1 202 944 6000', code: '+1',
+                timezone: 'UTC-5 à -10 (multiple)', climate: 'Varié selon région', electricity: '120V, Type A/B (adaptateur requis)',
+                customs: { limit: '10 000 USD', alcohol: '1L', tobacco: '200 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/etats-unis/', embassy: 'https://franceintheus.org/' }
+            },
+            'CA': {
+                name: 'Canada', flag: '🇨🇦', region: 'north-america',
+                visa: { required: true, type: 'AVE', duration: '6 mois', details: 'AVE obligatoire (7 CAD en ligne). Valable 5 ans.' },
+                passport: { required: true, validity: 0, details: 'Passeport valide pour la durée du séjour.' },
+                health: { vaccines: [], recommendations: ['DTP à jour'], details: 'Assurance santé fortement recommandée.' },
+                currency: { code: 'CAD', name: 'Dollar canadien', rate: 1.47, details: '1€ ≈ 1.47 CAD.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination sûre. Conditions hivernales rigoureuses.' },
+                emergency: '911', embassy: '+1 613 789 1795', code: '+1',
+                timezone: 'UTC-3.5 à -8 (multiple)', climate: 'Continental / Arctique', electricity: '120V, Type A/B',
+                customs: { limit: '10 000 CAD', alcohol: '1.5L vin ou 1.14L spiritueux', tobacco: '200 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/canada/', embassy: 'https://ca.ambafrance.org/' }
+            },
+            'MX': {
+                name: 'Mexique', flag: '🇲🇽', region: 'north-america',
+                visa: { required: false, type: 'none', duration: '180 jours', details: 'Pas de visa pour tourisme < 180 jours. FMM à remplir.' },
+                passport: { required: true, validity: 6, details: 'Passeport valide 6 mois après retour.' },
+                health: { vaccines: ['Hépatite A'], recommendations: ['Typhoïde', 'Hépatite B'], details: 'Attention à l\'eau et aux moustiques.' },
+                currency: { code: 'MXN', name: 'Peso mexicain', rate: 18.5, details: '1€ ≈ 18.5 MXN. USD acceptés en zones touristiques.' },
+                advisory: { level: 'orange', title: 'Vigilance accrue', desc: 'Criminalité élevée dans certaines régions. Éviter certains États.' },
+                emergency: '911', embassy: '+52 55 9171 9700', code: '+52',
+                timezone: 'UTC-6 à -8', climate: 'Tropical / Désertique', electricity: '127V, Type A/B',
+                customs: { limit: '10 000 USD', alcohol: '3L', tobacco: '200 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/mexique/', embassy: 'https://mx.ambafrance.org/' }
+            },
+            'BR': {
+                name: 'Brésil', flag: '🇧🇷', region: 'south-america',
+                visa: { required: false, type: 'none', duration: '90 jours', details: 'Pas de visa pour tourisme < 90 jours.' },
+                passport: { required: true, validity: 6, details: 'Passeport valide 6 mois après entrée.' },
+                health: { vaccines: ['Fièvre jaune'], recommendations: ['Hépatite A', 'Typhoïde'], details: 'Vaccin fièvre jaune recommandé pour Amazonie.' },
+                currency: { code: 'BRL', name: 'Real brésilien', rate: 6.1, details: '1€ ≈ 6.1 BRL.' },
+                advisory: { level: 'yellow', title: 'Vigilance renforcée', desc: 'Criminalité urbaine. Éviter certains quartiers.' },
+                emergency: '190 (police) / 192 (santé)', embassy: '+55 61 3222 3999', code: '+55',
+                timezone: 'UTC-3 à -5', climate: 'Tropical / Équatorial', electricity: '127/220V, Type C/N',
+                customs: { limit: '10 000 BRL', alcohol: '12L', tobacco: '400 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/bresil/', embassy: 'https://br.ambafrance.org/' }
+            },
+            // Asia
+            'JP': {
+                name: 'Japon', flag: '🇯🇵', region: 'asia',
+                visa: { required: false, type: 'none', duration: '90 jours', details: 'Exemption de visa pour tourisme < 90 jours.' },
+                passport: { required: true, validity: 0, details: 'Passeport valide pour la durée du séjour.' },
+                health: { vaccines: [], recommendations: ['DTP', 'Encéphalite japonaise'], details: 'Niveau sanitaire excellent.' },
+                currency: { code: 'JPY', name: 'Yen', rate: 160, details: '1€ ≈ 160 JPY. Société encore très cash.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination très sûre. Risques sismiques/typhons.' },
+                emergency: '110 (police) / 119 (pompiers)', embassy: '+81 3 5798 6000', code: '+81',
+                timezone: 'UTC+9 (Paris +8h)', climate: 'Tempéré, 4 saisons', electricity: '100V, Type A/B',
+                customs: { limit: '200 000 JPY', alcohol: '3 bouteilles (760ml)', tobacco: '400 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/japon/', embassy: 'https://jp.ambafrance.org/' }
+            },
+            'TH': {
+                name: 'Thaïlande', flag: '🇹🇭', region: 'asia',
+                visa: { required: false, type: 'none', duration: '30 jours', details: 'Exemption de visa pour tourisme < 30 jours (prolongeable).' },
+                passport: { required: true, validity: 6, details: 'Passeport valide 6 mois après entrée.' },
+                health: { vaccines: ['Hépatite A'], recommendations: ['Typhoïde', 'Hépatite B', 'Rage'], details: 'Paludisme dans certaines zones frontalières.' },
+                currency: { code: 'THB', name: 'Baht', rate: 37, details: '1€ ≈ 37 THB.' },
+                advisory: { level: 'yellow', title: 'Vigilance renforcée', desc: 'Éviter l\'extrême sud. Arnaques fréquentes.' },
+                emergency: '191 (police) / 1669 (santé)', embassy: '+66 2 657 5100', code: '+66',
+                timezone: 'UTC+7 (Paris +6h)', climate: 'Tropical, mousson', electricity: '220V, Type A/B/C',
+                customs: { limit: '20 000 USD', alcohol: '1L', tobacco: '200 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/thailande/', embassy: 'https://th.ambafrance.org/' }
+            },
+            'VN': {
+                name: 'Vietnam', flag: '🇻🇳', region: 'asia',
+                visa: { required: true, type: 'e-Visa', duration: '45 jours', details: 'E-visa obligatoire (25 USD) ou exemption 45j pour Français.' },
+                passport: { required: true, validity: 6, details: 'Passeport valide 6 mois après entrée.' },
+                health: { vaccines: ['Hépatite A'], recommendations: ['Typhoïde', 'Encéphalite japonaise'], details: 'Paludisme dans certaines zones rurales.' },
+                currency: { code: 'VND', name: 'Dong', rate: 26000, details: '1€ ≈ 26 000 VND.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination sûre. Circulation dangereuse.' },
+                emergency: '113 (police) / 115 (santé)', embassy: '+84 24 3944 5700', code: '+84',
+                timezone: 'UTC+7 (Paris +6h)', climate: 'Tropical, mousson', electricity: '220V, Type A/C',
+                customs: { limit: '5 000 USD', alcohol: '1.5L', tobacco: '400 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/vietnam/', embassy: 'https://vn.ambafrance.org/' }
+            },
+            'ID': {
+                name: 'Indonésie', flag: '🇮🇩', region: 'asia',
+                visa: { required: true, type: 'VOA', duration: '30 jours', details: 'Visa on Arrival (35 USD) ou e-VOA. Prolongeable 30j.' },
+                passport: { required: true, validity: 6, details: 'Passeport valide 6 mois, 2 pages vierges.' },
+                health: { vaccines: ['Hépatite A'], recommendations: ['Typhoïde', 'Rage'], details: 'Paludisme hors Bali/Java.' },
+                currency: { code: 'IDR', name: 'Roupie', rate: 17000, details: '1€ ≈ 17 000 IDR.' },
+                advisory: { level: 'yellow', title: 'Vigilance renforcée', desc: 'Risques volcaniques/sismiques. Éviter certaines zones.' },
+                emergency: '112', embassy: '+62 21 2355 7600', code: '+62',
+                timezone: 'UTC+7 à +9', climate: 'Tropical équatorial', electricity: '230V, Type C/F',
+                customs: { limit: '100M IDR', alcohol: '1L', tobacco: '200 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/indonesie/', embassy: 'https://id.ambafrance.org/' }
+            },
+            // Africa
+            'MA': {
+                name: 'Maroc', flag: '🇲🇦', region: 'africa',
+                visa: { required: false, type: 'none', duration: '90 jours', details: 'Pas de visa pour tourisme < 90 jours.' },
+                passport: { required: true, validity: 3, details: 'Passeport valide 3 mois après retour.' },
+                health: { vaccines: [], recommendations: ['Hépatite A', 'Typhoïde'], details: 'Attention à l\'eau et aux aliments.' },
+                currency: { code: 'MAD', name: 'Dirham', rate: 10.8, details: '1€ ≈ 10.8 MAD. Euro facilement échangeable.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination sûre. Éviter zones frontalières.' },
+                emergency: '19 (police) / 15 (santé)', embassy: '+212 537 68 97 00', code: '+212',
+                timezone: 'UTC+1 (Paris)', climate: 'Méditerranéen / Désertique', electricity: '220V, Type C/E',
+                customs: { limit: '100 000 MAD', alcohol: '1L', tobacco: '200 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/maroc/', embassy: 'https://ma.ambafrance.org/' }
+            },
+            'TN': {
+                name: 'Tunisie', flag: '🇹🇳', region: 'africa',
+                visa: { required: false, type: 'none', duration: '90 jours', details: 'Pas de visa pour tourisme < 90 jours.' },
+                passport: { required: true, validity: 3, details: 'Passeport valide 3 mois après retour.' },
+                health: { vaccines: [], recommendations: ['Hépatite A'], details: 'Bon niveau sanitaire en zones touristiques.' },
+                currency: { code: 'TND', name: 'Dinar', rate: 3.3, details: '1€ ≈ 3.3 TND. Devise non convertible.' },
+                advisory: { level: 'yellow', title: 'Vigilance renforcée', desc: 'Éviter zones frontalières et sud désertique.' },
+                emergency: '197 (police) / 190 (santé)', embassy: '+216 71 105 000', code: '+216',
+                timezone: 'UTC+1 (Paris)', climate: 'Méditerranéen', electricity: '230V, Type C/E',
+                customs: { limit: '10 000 TND', alcohol: '1L', tobacco: '200 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/tunisie/', embassy: 'https://tn.ambafrance.org/' }
+            },
+            'EG': {
+                name: 'Égypte', flag: '🇪🇬', region: 'africa',
+                visa: { required: true, type: 'e-Visa', duration: '30 jours', details: 'Visa obligatoire. E-visa (25 USD) ou visa à l\'arrivée.' },
+                passport: { required: true, validity: 6, details: 'Passeport valide 6 mois après entrée.' },
+                health: { vaccines: [], recommendations: ['Hépatite A', 'Typhoïde'], details: 'Attention à l\'eau et au soleil.' },
+                currency: { code: 'EGP', name: 'Livre égyptienne', rate: 53, details: '1€ ≈ 53 EGP.' },
+                advisory: { level: 'orange', title: 'Vigilance accrue', desc: 'Éviter Sinaï Nord. Risque terroriste.' },
+                emergency: '122 (police) / 123 (santé)', embassy: '+20 2 3567 3200', code: '+20',
+                timezone: 'UTC+2 (Paris +1h)', climate: 'Désertique', electricity: '220V, Type C/F',
+                customs: { limit: '10 000 USD', alcohol: '1L', tobacco: '200 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/egypte/', embassy: 'https://eg.ambafrance.org/' }
+            },
+            // Oceania
+            'AU': {
+                name: 'Australie', flag: '🇦🇺', region: 'oceania',
+                visa: { required: true, type: 'eVisitor', duration: '90 jours', details: 'eVisitor gratuit obligatoire (sous-classe 651).' },
+                passport: { required: true, validity: 6, details: 'Passeport valide 6 mois.' },
+                health: { vaccines: [], recommendations: ['DTP à jour'], details: 'Niveau sanitaire excellent. Protections solaires indispensables.' },
+                currency: { code: 'AUD', name: 'Dollar australien', rate: 1.65, details: '1€ ≈ 1.65 AUD.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination très sûre. Faune dangereuse.' },
+                emergency: '000', embassy: '+61 2 6216 0100', code: '+61',
+                timezone: 'UTC+8 à +11', climate: 'Varié (tropical à tempéré)', electricity: '230V, Type I',
+                customs: { limit: '10 000 AUD', alcohol: '2.25L', tobacco: '25 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/australie/', embassy: 'https://au.ambafrance.org/' }
+            },
+            'NZ': {
+                name: 'Nouvelle-Zélande', flag: '🇳🇿', region: 'oceania',
+                visa: { required: true, type: 'NZeTA', duration: '90 jours', details: 'NZeTA obligatoire (12-17 NZD) + IVL (35 NZD).' },
+                passport: { required: true, validity: 3, details: 'Passeport valide 3 mois après retour.' },
+                health: { vaccines: [], recommendations: ['DTP à jour'], details: 'Niveau sanitaire excellent.' },
+                currency: { code: 'NZD', name: 'Dollar néo-zélandais', rate: 1.79, details: '1€ ≈ 1.79 NZD.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination très sûre. Activité sismique/volcanique.' },
+                emergency: '111', embassy: '+64 4 384 2555', code: '+64',
+                timezone: 'UTC+12 (Paris +11h)', climate: 'Tempéré océanique', electricity: '230V, Type I',
+                customs: { limit: '10 000 NZD', alcohol: '3 bouteilles', tobacco: '50 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/nouvelle-zelande/', embassy: 'https://nz.ambafrance.org/' }
+            },
+            'AE': {
+                name: 'Émirats arabes unis', flag: '🇦🇪', region: 'asia',
+                visa: { required: false, type: 'none', duration: '90 jours', details: 'Visa gratuit à l\'arrivée pour 90 jours.' },
+                passport: { required: true, validity: 6, details: 'Passeport valide 6 mois.' },
+                health: { vaccines: [], recommendations: ['DTP à jour', 'Hépatite A'], details: 'Niveau sanitaire excellent.' },
+                currency: { code: 'AED', name: 'Dirham EAU', rate: 3.95, details: '1€ ≈ 3.95 AED. CB acceptées.' },
+                advisory: { level: 'green', title: 'Vigilance normale', desc: 'Destination sûre. Respect des coutumes locales.' },
+                emergency: '999', embassy: '+971 2 443 5100', code: '+971',
+                timezone: 'UTC+4 (Paris +3h)', climate: 'Désertique aride', electricity: '220V, Type G',
+                customs: { limit: '40 000 AED', alcohol: '4L ou 2 cartons', tobacco: '400 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/emirats-arabes-unis/', embassy: 'https://ae.ambafrance.org/' }
+            },
+            'TR': {
+                name: 'Turquie', flag: '🇹🇷', region: 'asia',
+                visa: { required: false, type: 'none', duration: '90 jours', details: 'Pas de visa pour tourisme < 90 jours sur 180.' },
+                passport: { required: true, validity: 5, details: 'Passeport valide 5 mois après entrée. CNI acceptée.' },
+                health: { vaccines: [], recommendations: ['Hépatite A'], details: 'Bon niveau sanitaire en zones touristiques.' },
+                currency: { code: 'TRY', name: 'Livre turque', rate: 36, details: '1€ ≈ 36 TRY. Euro/USD échangeables.' },
+                advisory: { level: 'yellow', title: 'Vigilance renforcée', desc: 'Éviter zones frontalières sud-est. Risque sismique.' },
+                emergency: '155 (police) / 112', embassy: '+90 312 455 45 45', code: '+90',
+                timezone: 'UTC+3 (Paris +2h)', climate: 'Méditerranéen / Continental', electricity: '220V, Type C/F',
+                customs: { limit: '10 000€', alcohol: '1L spiritueux', tobacco: '600 cigarettes' },
+                links: { diplomatie: 'https://www.diplomatie.gouv.fr/fr/conseils-aux-voyageurs/conseils-par-pays-destination/turquie/', embassy: 'https://tr.ambafrance.org/' }
+            }
+        };
+
+        // Display results
+        function displayResults(countryCode) {
+            const data = COUNTRIES_DATA[countryCode];
+            if (!data) return;
+
+            const form = document.getElementById('travel-form');
+            const duree = form.querySelector('#duree-sejour').value || 14;
+            const typeVoyage = form.querySelector('input[name="type-voyage"]:checked').value;
+            const typeLabels = { tourisme: 'Tourisme', affaires: 'Affaires', etudes: 'Études', transit: 'Transit' };
+
+            // Update header
+            document.getElementById('result-flag').textContent = data.flag;
+            document.getElementById('result-country-name').textContent = data.name;
+            document.getElementById('result-trip-info').textContent = `${typeLabels[typeVoyage]} • ${duree} jours`;
+
+            // Advisory
+            const advisoryBox = document.getElementById('advisory-box');
+            advisoryBox.className = `advisory-level advisory-level--${data.advisory.level}`;
+            document.getElementById('advisory-title').textContent = data.advisory.title;
+            document.getElementById('advisory-desc').textContent = data.advisory.desc;
+
+            // Visa
+            const visaBadge = document.getElementById('visa-badge');
+            if (!data.visa.required) {
+                visaBadge.className = 'requirement-badge requirement-badge--success fr-mb-2w';
+                visaBadge.innerHTML = '<span class="fr-icon-checkbox-circle-fill fr-icon--sm" aria-hidden="true"></span> Non requis';
+            } else if (data.visa.type === 'ESTA' || data.visa.type === 'AVE' || data.visa.type === 'eVisitor' || data.visa.type === 'e-Visa' || data.visa.type === 'NZeTA') {
+                visaBadge.className = 'requirement-badge requirement-badge--warning fr-mb-2w';
+                visaBadge.innerHTML = `<span class="fr-icon-alert-fill fr-icon--sm" aria-hidden="true"></span> ${data.visa.type}`;
+            } else {
+                visaBadge.className = 'requirement-badge requirement-badge--error fr-mb-2w';
+                visaBadge.innerHTML = '<span class="fr-icon-close-circle-fill fr-icon--sm" aria-hidden="true"></span> Visa requis';
+            }
+            document.getElementById('visa-details').textContent = data.visa.details;
+
+            // Passport
+            const passportBadge = document.getElementById('passport-badge');
+            if (data.passport.required) {
+                passportBadge.className = 'requirement-badge requirement-badge--warning fr-mb-2w';
+                passportBadge.innerHTML = '<span class="fr-icon-alert-fill fr-icon--sm" aria-hidden="true"></span> Obligatoire';
+            } else {
+                passportBadge.className = 'requirement-badge requirement-badge--success fr-mb-2w';
+                passportBadge.innerHTML = '<span class="fr-icon-checkbox-circle-fill fr-icon--sm" aria-hidden="true"></span> CNI acceptée';
+            }
+            document.getElementById('passport-details').textContent = data.passport.details;
+
+            // Health
+            const healthBadge = document.getElementById('health-badge');
+            if (data.health.vaccines.length > 0) {
+                healthBadge.className = 'requirement-badge requirement-badge--warning fr-mb-2w';
+                healthBadge.innerHTML = '<span class="fr-icon-alert-fill fr-icon--sm" aria-hidden="true"></span> Vaccins requis';
+            } else {
+                healthBadge.className = 'requirement-badge requirement-badge--info fr-mb-2w';
+                healthBadge.innerHTML = '<span class="fr-icon-information-fill fr-icon--sm" aria-hidden="true"></span> Recommandations';
+            }
+            document.getElementById('health-details').textContent = data.health.details;
+
+            // Currency
+            document.getElementById('currency-details').textContent = `${data.currency.name} (${data.currency.code}). 1€ ≈ ${data.currency.rate} ${data.currency.code}. ${data.currency.details.split('.').slice(1).join('.')}`;
+
+            // Practical info
+            document.getElementById('emergency-number').textContent = data.emergency;
+            document.getElementById('embassy-phone').textContent = data.embassy;
+            document.getElementById('country-code').textContent = data.code;
+            document.getElementById('timezone').textContent = data.timezone;
+            document.getElementById('climate').textContent = data.climate;
+            document.getElementById('electricity').textContent = data.electricity;
+            document.getElementById('customs-limit').textContent = data.customs.limit;
+            document.getElementById('alcohol-limit').textContent = data.customs.alcohol;
+            document.getElementById('tobacco-limit').textContent = data.customs.tobacco;
+
+            // Links
+            document.getElementById('link-diplomatie').href = data.links.diplomatie;
+            document.getElementById('link-embassy').href = data.links.embassy;
+
+            // Show results, hide default
+            document.getElementById('results-section').classList.add('visible');
+            document.getElementById('default-content').style.display = 'none';
+
+            // Scroll to results
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('travel-form');
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const countryCode = form.querySelector('#pays-destination').value;
+                if (countryCode && COUNTRIES_DATA[countryCode]) {
+                    displayResults(countryCode);
+                }
+            });
+
+            // Popular destinations
+            document.querySelectorAll('.popular-destination').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const countryCode = this.dataset.country;
+                    document.getElementById('pays-destination').value = countryCode;
+                    displayResults(countryCode);
+                });
+            });
+
+            // Theme switcher
+            const themeRadios = document.querySelectorAll('input[name="fr-radios-theme"]');
+            const currentScheme = localStorage.getItem('scheme') || 'system';
+
+            themeRadios.forEach(radio => {
+                if (radio.value === currentScheme) radio.checked = true;
+
+                radio.addEventListener('change', function() {
+                    localStorage.setItem('scheme', this.value);
+                    if (this.value === 'system') {
+                        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                        document.documentElement.setAttribute('data-fr-scheme', prefersDark ? 'dark' : 'light');
+                    } else {
+                        document.documentElement.setAttribute('data-fr-scheme', this.value);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

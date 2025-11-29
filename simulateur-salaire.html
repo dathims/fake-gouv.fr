@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="fr" data-fr-scheme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000091">
+    <title>Simulateur de Salaire - Service Public</title>
+
+    <!-- Anti-flash dark mode -->
+    <script>
+        const scheme = localStorage.getItem('scheme') || 'system';
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = scheme === 'dark' || (scheme === 'system' && prefersDark);
+        document.documentElement.setAttribute('data-fr-scheme', isDark ? 'dark' : 'light');
+    </script>
+
+    <!-- DSFR CSS -->
+    <link rel="stylesheet" href="node_modules/@gouvfr/dsfr/dist/dsfr.min.css">
+    <link rel="stylesheet" href="node_modules/@gouvfr/dsfr/dist/utility/utility.min.css">
+
+    <style>
+        .result-card {
+            background-color: var(--background-contrast-grey);
+            padding: 1.5rem;
+            border-radius: 4px;
+        }
+        .result-card--highlight {
+            background-color: var(--background-contrast-success);
+        }
+        .result-card--secondary {
+            background-color: var(--background-alt-grey);
+        }
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-title-grey);
+        }
+        .result-value--large {
+            font-size: 2.5rem;
+            color: var(--text-label-green-emeraude);
+        }
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-default-grey);
+        }
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+        .breakdown-label {
+            color: var(--text-mention-grey);
+        }
+        .breakdown-value {
+            font-weight: bold;
+        }
+        .breakdown-value--negative {
+            color: var(--text-label-red-marianne);
+        }
+        #results-section {
+            display: none;
+        }
+        #results-section.visible {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip links -->
+    <div class="fr-skiplinks">
+        <nav class="fr-container" role="navigation" aria-label="Accès rapide">
+            <ul class="fr-skiplinks__list">
+                <li><a class="fr-link" href="#simulator">Simulateur</a></li>
+                <li><a class="fr-link" href="#results">Résultats</a></li>
+                <li><a class="fr-link" href="#footer">Pied de page</a></li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Header -->
+    <header role="banner" class="fr-header">
+        <div class="fr-header__body">
+            <div class="fr-container">
+                <div class="fr-header__body-row">
+                    <div class="fr-header__brand fr-enlarge-link">
+                        <div class="fr-header__brand-top">
+                            <div class="fr-header__logo">
+                                <p class="fr-logo">
+                                    République<br>Française
+                                </p>
+                            </div>
+                            <div class="fr-header__navbar">
+                                <button class="fr-btn--menu fr-btn" data-fr-opened="false" aria-controls="modal-menu" aria-haspopup="menu" id="btn-menu" title="Menu">
+                                    Menu
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fr-header__service">
+                            <a href="/" title="Accueil">
+                                <p class="fr-header__service-title">Simulateur de Salaire</p>
+                            </a>
+                            <p class="fr-header__service-tagline">Calculez votre salaire net en France</p>
+                        </div>
+                    </div>
+                    <div class="fr-header__tools">
+                        <div class="fr-header__tools-links">
+                            <ul class="fr-btns-group">
+                                <li>
+                                    <button class="fr-btn fr-icon-theme-fill" aria-controls="fr-theme-modal" data-fr-opened="false">
+                                        Paramètres d'affichage
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="fr-header__menu fr-modal" id="modal-menu" aria-labelledby="btn-menu">
+            <div class="fr-container">
+                <button class="fr-btn--close fr-btn" aria-controls="modal-menu" title="Fermer">Fermer</button>
+                <div class="fr-header__menu-links"></div>
+                <nav class="fr-nav" role="navigation" aria-label="Menu principal">
+                    <ul class="fr-nav__list">
+                        <li class="fr-nav__item">
+                            <a class="fr-nav__link" href="index.html">Accueil</a>
+                        </li>
+                        <li class="fr-nav__item">
+                            <button class="fr-nav__btn" aria-expanded="false" aria-controls="nav-services-salaire">
+                                Services
+                            </button>
+                            <div class="fr-collapse fr-menu" id="nav-services-salaire">
+                                <ul class="fr-menu__list">
+                                    <li>
+                                        <a class="fr-nav__link" href="simulateur-salaire.html" aria-current="page">Simulateur de salaire</a>
+                                    </li>
+                                    <li>
+                                        <a class="fr-nav__link" href="conditions-voyage.html">Conditions de voyage</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <main role="main" id="content">
+        <!-- Breadcrumb -->
+        <div class="fr-container fr-mt-4w">
+            <nav role="navigation" class="fr-breadcrumb" aria-label="vous êtes ici :">
+                <button class="fr-breadcrumb__button" aria-expanded="false" aria-controls="breadcrumb">Voir le fil d'Ariane</button>
+                <div class="fr-collapse" id="breadcrumb">
+                    <ol class="fr-breadcrumb__list">
+                        <li><a class="fr-breadcrumb__link" href="index.html">Accueil</a></li>
+                        <li><a class="fr-breadcrumb__link" aria-current="page">Simulateur de salaire</a></li>
+                    </ol>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Hero -->
+        <section class="fr-py-6w" style="background-color: var(--background-alt-blue-france);">
+            <div class="fr-container">
+                <h1>Simulateur de salaire brut / net</h1>
+                <p class="fr-text--lead">
+                    Estimez votre salaire net à partir du brut (ou inversement) selon votre statut professionnel.
+                    Les taux appliqués sont basés sur les cotisations sociales en vigueur en 2025.
+                </p>
+            </div>
+        </section>
+
+        <!-- Alert info -->
+        <div class="fr-container fr-mt-4w">
+            <div class="fr-alert fr-alert--info fr-alert--sm">
+                <p>Ce simulateur fournit une estimation indicative. Le montant exact dépend de votre convention collective, de votre entreprise et de votre situation personnelle.</p>
+            </div>
+        </div>
+
+        <!-- Simulator form -->
+        <section class="fr-py-6w" id="simulator">
+            <div class="fr-container">
+                <div class="fr-grid-row fr-grid-row--gutters">
+                    <div class="fr-col-12 fr-col-lg-6">
+                        <h2>Vos informations</h2>
+
+                        <form id="salary-form">
+                            <!-- Statut professionnel -->
+                            <fieldset class="fr-fieldset" id="statut-fieldset">
+                                <legend class="fr-fieldset__legend fr-text--regular" id="statut-legend">
+                                    Statut professionnel
+                                </legend>
+                                <div class="fr-fieldset__content">
+                                    <div class="fr-radio-group">
+                                        <input type="radio" id="statut-non-cadre" name="statut" value="non-cadre" checked>
+                                        <label class="fr-label" for="statut-non-cadre">
+                                            Salarié non-cadre
+                                            <span class="fr-hint-text">Employé, ouvrier, technicien</span>
+                                        </label>
+                                    </div>
+                                    <div class="fr-radio-group">
+                                        <input type="radio" id="statut-cadre" name="statut" value="cadre">
+                                        <label class="fr-label" for="statut-cadre">
+                                            Salarié cadre
+                                            <span class="fr-hint-text">Cadre du secteur privé</span>
+                                        </label>
+                                    </div>
+                                    <div class="fr-radio-group">
+                                        <input type="radio" id="statut-public-a" name="statut" value="public-a">
+                                        <label class="fr-label" for="statut-public-a">
+                                            Fonction publique - Catégorie A
+                                            <span class="fr-hint-text">Cadres, attachés, ingénieurs</span>
+                                        </label>
+                                    </div>
+                                    <div class="fr-radio-group">
+                                        <input type="radio" id="statut-public-b" name="statut" value="public-b">
+                                        <label class="fr-label" for="statut-public-b">
+                                            Fonction publique - Catégorie B
+                                            <span class="fr-hint-text">Techniciens, rédacteurs</span>
+                                        </label>
+                                    </div>
+                                    <div class="fr-radio-group">
+                                        <input type="radio" id="statut-public-c" name="statut" value="public-c">
+                                        <label class="fr-label" for="statut-public-c">
+                                            Fonction publique - Catégorie C
+                                            <span class="fr-hint-text">Agents administratifs, adjoints</span>
+                                        </label>
+                                    </div>
+                                    <div class="fr-radio-group">
+                                        <input type="radio" id="statut-independant" name="statut" value="independant">
+                                        <label class="fr-label" for="statut-independant">
+                                            Travailleur indépendant / Auto-entrepreneur
+                                            <span class="fr-hint-text">Micro-entreprise, profession libérale</span>
+                                        </label>
+                                    </div>
+                                    <div class="fr-radio-group">
+                                        <input type="radio" id="statut-alternant" name="statut" value="alternant">
+                                        <label class="fr-label" for="statut-alternant">
+                                            Apprenti / Alternant
+                                            <span class="fr-hint-text">Contrat d'apprentissage ou de professionnalisation</span>
+                                        </label>
+                                    </div>
+                                    <div class="fr-radio-group">
+                                        <input type="radio" id="statut-stage" name="statut" value="stage">
+                                        <label class="fr-label" for="statut-stage">
+                                            Stagiaire
+                                            <span class="fr-hint-text">Stage conventionné</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <!-- Type de calcul -->
+                            <fieldset class="fr-fieldset fr-mt-4w" id="type-fieldset">
+                                <legend class="fr-fieldset__legend fr-text--regular">
+                                    Type de calcul
+                                </legend>
+                                <div class="fr-fieldset__content">
+                                    <div class="fr-radio-group fr-radio-group--inline">
+                                        <input type="radio" id="type-brut" name="type-calcul" value="brut-net" checked>
+                                        <label class="fr-label" for="type-brut">Brut → Net</label>
+                                    </div>
+                                    <div class="fr-radio-group fr-radio-group--inline">
+                                        <input type="radio" id="type-net" name="type-calcul" value="net-brut">
+                                        <label class="fr-label" for="type-net">Net → Brut</label>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <!-- Montant -->
+                            <div class="fr-input-group fr-mt-4w">
+                                <label class="fr-label" for="montant">
+                                    Montant <span id="montant-type-label">(brut)</span>
+                                    <span class="fr-hint-text">Salaire mensuel en euros</span>
+                                </label>
+                                <div class="fr-input-wrap fr-icon-money-euro-circle-line">
+                                    <input class="fr-input" type="number" id="montant" name="montant" min="0" step="100" value="3000" required>
+                                </div>
+                            </div>
+
+                            <!-- Temps de travail -->
+                            <div class="fr-select-group fr-mt-4w">
+                                <label class="fr-label" for="temps-travail">
+                                    Temps de travail
+                                </label>
+                                <select class="fr-select" id="temps-travail" name="temps-travail">
+                                    <option value="100">Temps plein (100%)</option>
+                                    <option value="90">90%</option>
+                                    <option value="80">80% (4/5)</option>
+                                    <option value="70">70%</option>
+                                    <option value="60">60% (3/5)</option>
+                                    <option value="50">Mi-temps (50%)</option>
+                                </select>
+                            </div>
+
+                            <!-- Options supplémentaires -->
+                            <fieldset class="fr-fieldset fr-mt-4w">
+                                <legend class="fr-fieldset__legend fr-text--regular">
+                                    Options
+                                </legend>
+                                <div class="fr-fieldset__content">
+                                    <div class="fr-checkbox-group">
+                                        <input type="checkbox" id="heures-sup" name="heures-sup">
+                                        <label class="fr-label" for="heures-sup">
+                                            Heures supplémentaires défiscalisées
+                                            <span class="fr-hint-text">Exonération jusqu'à 7 500€/an</span>
+                                        </label>
+                                    </div>
+                                    <div class="fr-checkbox-group">
+                                        <input type="checkbox" id="mutuelle" name="mutuelle" checked>
+                                        <label class="fr-label" for="mutuelle">
+                                            Mutuelle d'entreprise
+                                            <span class="fr-hint-text">Part salariale moyenne : 30€/mois</span>
+                                        </label>
+                                    </div>
+                                    <div class="fr-checkbox-group">
+                                        <input type="checkbox" id="tickets-resto" name="tickets-resto">
+                                        <label class="fr-label" for="tickets-resto">
+                                            Tickets restaurant
+                                            <span class="fr-hint-text">Part salariale moyenne : 4€/jour</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </fieldset>
+
+                            <!-- Prélèvement à la source -->
+                            <div class="fr-input-group fr-mt-4w">
+                                <label class="fr-label" for="taux-ir">
+                                    Taux de prélèvement à la source
+                                    <span class="fr-hint-text">Trouvez votre taux sur impots.gouv.fr (0% si non imposable)</span>
+                                </label>
+                                <div class="fr-input-wrap">
+                                    <input class="fr-input" type="number" id="taux-ir" name="taux-ir" min="0" max="45" step="0.1" value="0">
+                                </div>
+                                <p class="fr-hint-text fr-mt-1v">Taux moyen en France : ~10% pour un célibataire à 35k€/an</p>
+                            </div>
+
+                            <ul class="fr-btns-group fr-mt-4w">
+                                <li>
+                                    <button class="fr-btn fr-icon-calculator-line fr-btn--icon-left" type="submit">
+                                        Calculer mon salaire
+                                    </button>
+                                </li>
+                                <li>
+                                    <button class="fr-btn fr-btn--secondary" type="reset">
+                                        Réinitialiser
+                                    </button>
+                                </li>
+                            </ul>
+                        </form>
+                    </div>
+
+                    <!-- Results panel -->
+                    <div class="fr-col-12 fr-col-lg-6">
+                        <div id="results-section">
+                            <h2>Résultats de la simulation</h2>
+
+                            <!-- Main result -->
+                            <div class="result-card result-card--highlight fr-mb-3w">
+                                <p class="fr-text--sm fr-mb-1v" id="result-label">Salaire net après impôt</p>
+                                <p class="result-value result-value--large" id="result-net-apres-ir">0 €</p>
+                                <p class="fr-text--sm fr-mt-2v">par mois</p>
+                            </div>
+
+                            <div class="fr-grid-row fr-grid-row--gutters fr-mb-3w">
+                                <div class="fr-col-6">
+                                    <div class="result-card">
+                                        <p class="fr-text--sm fr-mb-1v">Salaire brut</p>
+                                        <p class="result-value" id="result-brut">0 €</p>
+                                    </div>
+                                </div>
+                                <div class="fr-col-6">
+                                    <div class="result-card">
+                                        <p class="fr-text--sm fr-mb-1v">Salaire net avant impôt</p>
+                                        <p class="result-value" id="result-net">0 €</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Annual view -->
+                            <div class="result-card result-card--secondary fr-mb-3w">
+                                <h3 class="fr-h6 fr-mb-2w">Vue annuelle</h3>
+                                <div class="fr-grid-row">
+                                    <div class="fr-col-4">
+                                        <p class="fr-text--sm">Brut annuel</p>
+                                        <p class="fr-text--bold" id="result-brut-annuel">0 €</p>
+                                    </div>
+                                    <div class="fr-col-4">
+                                        <p class="fr-text--sm">Net annuel</p>
+                                        <p class="fr-text--bold" id="result-net-annuel">0 €</p>
+                                    </div>
+                                    <div class="fr-col-4">
+                                        <p class="fr-text--sm">Net après IR</p>
+                                        <p class="fr-text--bold" id="result-net-ir-annuel">0 €</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Breakdown -->
+                            <div class="result-card result-card--secondary">
+                                <h3 class="fr-h6 fr-mb-2w">Détail des cotisations</h3>
+                                <div id="breakdown-list">
+                                    <div class="breakdown-item">
+                                        <span class="breakdown-label">Sécurité sociale (maladie, vieillesse)</span>
+                                        <span class="breakdown-value breakdown-value--negative" id="cotis-secu">-0 €</span>
+                                    </div>
+                                    <div class="breakdown-item">
+                                        <span class="breakdown-label">CSG / CRDS</span>
+                                        <span class="breakdown-value breakdown-value--negative" id="cotis-csg">-0 €</span>
+                                    </div>
+                                    <div class="breakdown-item">
+                                        <span class="breakdown-label">Retraite complémentaire</span>
+                                        <span class="breakdown-value breakdown-value--negative" id="cotis-retraite">-0 €</span>
+                                    </div>
+                                    <div class="breakdown-item">
+                                        <span class="breakdown-label">Chômage</span>
+                                        <span class="breakdown-value breakdown-value--negative" id="cotis-chomage">-0 €</span>
+                                    </div>
+                                    <div class="breakdown-item" id="cotis-cadre-row" style="display: none;">
+                                        <span class="breakdown-label">APEC (cadres)</span>
+                                        <span class="breakdown-value breakdown-value--negative" id="cotis-cadre">-0 €</span>
+                                    </div>
+                                    <div class="breakdown-item" id="cotis-mutuelle-row">
+                                        <span class="breakdown-label">Mutuelle (part salariale)</span>
+                                        <span class="breakdown-value breakdown-value--negative" id="cotis-mutuelle">-30 €</span>
+                                    </div>
+                                    <div class="breakdown-item">
+                                        <span class="breakdown-label">Prélèvement à la source</span>
+                                        <span class="breakdown-value breakdown-value--negative" id="cotis-ir">-0 €</span>
+                                    </div>
+                                    <div class="breakdown-item" style="border-top: 2px solid var(--border-default-grey); margin-top: 0.5rem; padding-top: 1rem;">
+                                        <span class="breakdown-label fr-text--bold">Total des prélèvements</span>
+                                        <span class="breakdown-value breakdown-value--negative" id="total-prelevements">-0 €</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Taux info -->
+                            <div class="fr-highlight fr-mt-3w">
+                                <p class="fr-text--sm">
+                                    <strong>Taux de cotisation appliqué :</strong> <span id="taux-applique">22%</span><br>
+                                    <strong>Statut :</strong> <span id="statut-applique">Salarié non-cadre</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Placeholder when no results -->
+                        <div id="no-results" class="fr-callout">
+                            <h3 class="fr-callout__title">Lancez une simulation</h3>
+                            <p class="fr-callout__text">
+                                Remplissez le formulaire et cliquez sur "Calculer mon salaire" pour voir les résultats détaillés.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Information section -->
+        <section class="fr-py-6w" style="background-color: var(--background-alt-grey);">
+            <div class="fr-container">
+                <h2>Comprendre les cotisations par statut</h2>
+
+                <div class="fr-table">
+                    <div class="fr-table__wrapper">
+                        <div class="fr-table__container">
+                            <div class="fr-table__content">
+                                <table>
+                                    <caption>Taux de cotisations salariales moyens en 2025</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Statut</th>
+                                            <th scope="col">Taux global</th>
+                                            <th scope="col">Cotisations principales</th>
+                                            <th scope="col">Particularités</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Salarié non-cadre</strong></td>
+                                            <td>~22%</td>
+                                            <td>Sécu, CSG/CRDS, retraite, chômage</td>
+                                            <td>Taux standard du privé</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Salarié cadre</strong></td>
+                                            <td>~25%</td>
+                                            <td>+ cotisation APEC + retraite cadre</td>
+                                            <td>Cotisations retraite plus élevées</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Fonction publique</strong></td>
+                                            <td>~17%</td>
+                                            <td>Pension civile, CSG/CRDS, RAFP</td>
+                                            <td>Pas de cotisation chômage</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Auto-entrepreneur</strong></td>
+                                            <td>12,3% à 22%</td>
+                                            <td>Cotisations sociales forfaitaires</td>
+                                            <td>Varie selon l'activité (BIC/BNC)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Apprenti</strong></td>
+                                            <td>0%</td>
+                                            <td>Exonération totale</td>
+                                            <td>Salaire net = brut (sous plafond)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Stagiaire</strong></td>
+                                            <td>0%</td>
+                                            <td>Gratification exonérée</td>
+                                            <td>Sous le seuil de 4,35€/h</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordions -->
+                <div class="fr-accordions-group fr-mt-4w">
+                    <section class="fr-accordion">
+                        <h3 class="fr-accordion__title">
+                            <button class="fr-accordion__btn" aria-expanded="false" aria-controls="acc-prive">
+                                Secteur privé : cadre vs non-cadre
+                            </button>
+                        </h3>
+                        <div class="fr-collapse" id="acc-prive">
+                            <p>La différence principale entre cadres et non-cadres réside dans :</p>
+                            <ul>
+                                <li><strong>Retraite complémentaire :</strong> Les cadres cotisent davantage à l'AGIRC-ARRCO sur les tranches supérieures</li>
+                                <li><strong>APEC :</strong> Cotisation spécifique aux cadres (0,024%)</li>
+                                <li><strong>Prévoyance :</strong> Couverture décès obligatoire plus importante</li>
+                            </ul>
+                            <p class="fr-mt-2w">En moyenne, un cadre a environ 3% de cotisations supplémentaires par rapport à un non-cadre.</p>
+                        </div>
+                    </section>
+                    <section class="fr-accordion">
+                        <h3 class="fr-accordion__title">
+                            <button class="fr-accordion__btn" aria-expanded="false" aria-controls="acc-public">
+                                Fonction publique : catégories A, B, C
+                            </button>
+                        </h3>
+                        <div class="fr-collapse" id="acc-public">
+                            <p>Les trois catégories correspondent à des niveaux de responsabilité :</p>
+                            <ul>
+                                <li><strong>Catégorie A :</strong> Fonctions de conception, direction (Bac+3 minimum). Ex : attachés, ingénieurs, professeurs</li>
+                                <li><strong>Catégorie B :</strong> Fonctions d'application (Bac à Bac+2). Ex : techniciens, rédacteurs, contrôleurs</li>
+                                <li><strong>Catégorie C :</strong> Fonctions d'exécution (sans diplôme à BEP/CAP). Ex : adjoints administratifs, agents</li>
+                            </ul>
+                            <p class="fr-mt-2w">Les taux de cotisation sont identiques, seule la grille indiciaire diffère.</p>
+                        </div>
+                    </section>
+                    <section class="fr-accordion">
+                        <h3 class="fr-accordion__title">
+                            <button class="fr-accordion__btn" aria-expanded="false" aria-controls="acc-auto">
+                                Auto-entrepreneur et indépendants
+                            </button>
+                        </h3>
+                        <div class="fr-collapse" id="acc-auto">
+                            <p>Le régime micro-entrepreneur applique un taux forfaitaire sur le chiffre d'affaires :</p>
+                            <ul>
+                                <li><strong>Vente de marchandises (BIC) :</strong> 12,3%</li>
+                                <li><strong>Prestations de services (BIC) :</strong> 21,2%</li>
+                                <li><strong>Professions libérales (BNC) :</strong> 21,1% à 21,2%</li>
+                            </ul>
+                            <p class="fr-mt-2w">Avantage : simplicité. Inconvénient : pas de déduction des charges, protection sociale réduite.</p>
+                        </div>
+                    </section>
+                    <section class="fr-accordion">
+                        <h3 class="fr-accordion__title">
+                            <button class="fr-accordion__btn" aria-expanded="false" aria-controls="acc-alternance">
+                                Apprentis et stagiaires
+                            </button>
+                        </h3>
+                        <div class="fr-collapse" id="acc-alternance">
+                            <p><strong>Apprentis :</strong></p>
+                            <ul>
+                                <li>Exonération totale de cotisations salariales sous 79% du SMIC</li>
+                                <li>Salaire net = salaire brut</li>
+                                <li>Rémunération selon l'âge et l'année d'apprentissage (27% à 100% du SMIC)</li>
+                            </ul>
+                            <p class="fr-mt-2w"><strong>Stagiaires :</strong></p>
+                            <ul>
+                                <li>Gratification obligatoire au-delà de 2 mois de stage</li>
+                                <li>Minimum légal : 4,35€/heure (2025)</li>
+                                <li>Exonération sous ce seuil, cotisations au-delà</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </section>
+
+        <!-- Callout -->
+        <section class="fr-py-6w">
+            <div class="fr-container">
+                <div class="fr-grid-row fr-grid-row--center">
+                    <div class="fr-col-12 fr-col-lg-8">
+                        <div class="fr-callout fr-callout--green-emeraude">
+                            <h3 class="fr-callout__title">Besoin d'un calcul officiel ?</h3>
+                            <p class="fr-callout__text">
+                                Pour une simulation précise prenant en compte votre situation personnelle,
+                                consultez le simulateur officiel de l'URSSAF ou votre bulletin de paie.
+                            </p>
+                            <a class="fr-btn" href="https://www.urssaf.fr/portail/home/utile-et-pratique/estimateur-de-cotisations.html" target="_blank" rel="noopener">
+                                Simulateur URSSAF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="fr-footer" role="contentinfo" id="footer">
+        <div class="fr-container">
+            <div class="fr-footer__body">
+                <div class="fr-footer__brand fr-enlarge-link">
+                    <a href="/" title="Retour à l'accueil">
+                        <p class="fr-logo">République<br>Française</p>
+                    </a>
+                </div>
+                <div class="fr-footer__content">
+                    <p class="fr-footer__content-desc">
+                        Simulateur de salaire - Outil d'estimation indicatif basé sur les taux de cotisations 2025.
+                    </p>
+                    <ul class="fr-footer__content-list">
+                        <li class="fr-footer__content-item">
+                            <a class="fr-footer__content-link" href="https://www.urssaf.fr" target="_blank" rel="noopener">urssaf.fr</a>
+                        </li>
+                        <li class="fr-footer__content-item">
+                            <a class="fr-footer__content-link" href="https://www.impots.gouv.fr" target="_blank" rel="noopener">impots.gouv.fr</a>
+                        </li>
+                        <li class="fr-footer__content-item">
+                            <a class="fr-footer__content-link" href="https://www.service-public.fr" target="_blank" rel="noopener">service-public.fr</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="fr-footer__bottom">
+                <ul class="fr-footer__bottom-list">
+                    <li class="fr-footer__bottom-item">
+                        <a class="fr-footer__bottom-link" href="#">Accessibilité : partiellement conforme</a>
+                    </li>
+                    <li class="fr-footer__bottom-item">
+                        <a class="fr-footer__bottom-link" href="#">Mentions légales</a>
+                    </li>
+                    <li class="fr-footer__bottom-item">
+                        <a class="fr-footer__bottom-link" href="#">Données personnelles</a>
+                    </li>
+                </ul>
+                <div class="fr-footer__bottom-copy">
+                    <p>Sauf mention explicite de propriété intellectuelle détenue par des tiers, les contenus de ce site sont proposés sous
+                        <a href="https://github.com/etalab/licence-ouverte/blob/master/LO.md" target="_blank" rel="noopener">licence etalab-2.0</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Theme modal -->
+    <dialog id="fr-theme-modal" class="fr-modal" aria-labelledby="fr-theme-modal-title">
+        <div class="fr-container fr-container--fluid fr-container-md">
+            <div class="fr-grid-row fr-grid-row--center">
+                <div class="fr-col-12 fr-col-md-6 fr-col-lg-4">
+                    <div class="fr-modal__body">
+                        <div class="fr-modal__header">
+                            <button class="fr-btn--close fr-btn" aria-controls="fr-theme-modal" title="Fermer">Fermer</button>
+                        </div>
+                        <div class="fr-modal__content">
+                            <h1 id="fr-theme-modal-title" class="fr-modal__title">Paramètres d'affichage</h1>
+                            <fieldset class="fr-fieldset">
+                                <legend class="fr-fieldset__legend fr-text--regular">Choisissez un thème</legend>
+                                <div class="fr-fieldset__content">
+                                    <div class="fr-radio-group fr-radio-rich">
+                                        <input type="radio" id="fr-radios-theme-light" name="fr-radios-theme" value="light">
+                                        <label class="fr-label" for="fr-radios-theme-light">Thème clair</label>
+                                    </div>
+                                    <div class="fr-radio-group fr-radio-rich">
+                                        <input type="radio" id="fr-radios-theme-dark" name="fr-radios-theme" value="dark">
+                                        <label class="fr-label" for="fr-radios-theme-dark">Thème sombre</label>
+                                    </div>
+                                    <div class="fr-radio-group fr-radio-rich">
+                                        <input type="radio" id="fr-radios-theme-system" name="fr-radios-theme" value="system" checked>
+                                        <label class="fr-label" for="fr-radios-theme-system">Système</label>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- DSFR JS -->
+    <script type="module" src="node_modules/@gouvfr/dsfr/dist/dsfr.module.min.js"></script>
+    <script nomodule src="node_modules/@gouvfr/dsfr/dist/dsfr.nomodule.min.js"></script>
+
+    <!-- Salary calculator -->
+    <script>
+        // Taux de cotisations par statut (approximatifs 2025)
+        const TAUX_COTISATIONS = {
+            'non-cadre': {
+                label: 'Salarié non-cadre',
+                secu: 0.068,      // Maladie, vieillesse de base
+                csg: 0.098,       // CSG/CRDS (dont 6.8% déductible)
+                retraite: 0.040,  // AGIRC-ARRCO
+                chomage: 0.024,   // Assurance chômage
+                cadre: 0,
+                total: 0.22
+            },
+            'cadre': {
+                label: 'Salarié cadre',
+                secu: 0.068,
+                csg: 0.098,
+                retraite: 0.057,  // AGIRC-ARRCO tranche 1 + 2
+                chomage: 0.024,
+                cadre: 0.0024,    // APEC
+                total: 0.25
+            },
+            'public-a': {
+                label: 'Fonction publique - Cat. A',
+                secu: 0.1125,     // Pension civile
+                csg: 0.098,
+                retraite: 0.05,   // RAFP
+                chomage: 0,       // Pas de chômage
+                cadre: 0,
+                total: 0.17
+            },
+            'public-b': {
+                label: 'Fonction publique - Cat. B',
+                secu: 0.1125,
+                csg: 0.098,
+                retraite: 0.05,
+                chomage: 0,
+                cadre: 0,
+                total: 0.17
+            },
+            'public-c': {
+                label: 'Fonction publique - Cat. C',
+                secu: 0.1125,
+                csg: 0.098,
+                retraite: 0.05,
+                chomage: 0,
+                cadre: 0,
+                total: 0.17
+            },
+            'independant': {
+                label: 'Auto-entrepreneur (services)',
+                secu: 0.212,      // Forfait social
+                csg: 0,
+                retraite: 0,
+                chomage: 0,
+                cadre: 0,
+                total: 0.212
+            },
+            'alternant': {
+                label: 'Apprenti / Alternant',
+                secu: 0,
+                csg: 0,
+                retraite: 0,
+                chomage: 0,
+                cadre: 0,
+                total: 0
+            },
+            'stage': {
+                label: 'Stagiaire',
+                secu: 0,
+                csg: 0,
+                retraite: 0,
+                chomage: 0,
+                cadre: 0,
+                total: 0
+            }
+        };
+
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-FR', {
+                style: 'currency',
+                currency: 'EUR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Calculate salary
+        function calculateSalary() {
+            const form = document.getElementById('salary-form');
+            const statut = form.querySelector('input[name="statut"]:checked').value;
+            const typeCalcul = form.querySelector('input[name="type-calcul"]:checked').value;
+            const montant = parseFloat(form.querySelector('#montant').value) || 0;
+            const tempsTravail = parseFloat(form.querySelector('#temps-travail').value) / 100;
+            const tauxIR = parseFloat(form.querySelector('#taux-ir').value) / 100 || 0;
+            const hasMutuelle = form.querySelector('#mutuelle').checked;
+
+            const taux = TAUX_COTISATIONS[statut];
+            let brut, net, netApresIR;
+
+            // Adjust for part-time
+            const montantAjuste = montant * tempsTravail;
+
+            if (typeCalcul === 'brut-net') {
+                brut = montantAjuste;
+                net = brut * (1 - taux.total);
+            } else {
+                net = montantAjuste;
+                brut = net / (1 - taux.total);
+            }
+
+            // Deduct mutuelle if applicable
+            const mutuelleAmount = hasMutuelle ? 30 : 0;
+            net = net - mutuelleAmount;
+
+            // Calculate IR
+            const ir = net * tauxIR;
+            netApresIR = net - ir;
+
+            // Calculate breakdown
+            const cotisSecu = brut * taux.secu;
+            const cotisCSG = brut * taux.csg;
+            const cotisRetraite = brut * taux.retraite;
+            const cotisChomage = brut * taux.chomage;
+            const cotisCadre = brut * taux.cadre;
+
+            // Update UI
+            document.getElementById('result-brut').textContent = formatCurrency(brut);
+            document.getElementById('result-net').textContent = formatCurrency(net);
+            document.getElementById('result-net-apres-ir').textContent = formatCurrency(netApresIR);
+
+            document.getElementById('result-brut-annuel').textContent = formatCurrency(brut * 12);
+            document.getElementById('result-net-annuel').textContent = formatCurrency(net * 12);
+            document.getElementById('result-net-ir-annuel').textContent = formatCurrency(netApresIR * 12);
+
+            document.getElementById('cotis-secu').textContent = '-' + formatCurrency(cotisSecu);
+            document.getElementById('cotis-csg').textContent = '-' + formatCurrency(cotisCSG);
+            document.getElementById('cotis-retraite').textContent = '-' + formatCurrency(cotisRetraite);
+            document.getElementById('cotis-chomage').textContent = '-' + formatCurrency(cotisChomage);
+            document.getElementById('cotis-ir').textContent = '-' + formatCurrency(ir);
+
+            // Show/hide cadre row
+            const cadreRow = document.getElementById('cotis-cadre-row');
+            if (statut === 'cadre') {
+                cadreRow.style.display = 'flex';
+                document.getElementById('cotis-cadre').textContent = '-' + formatCurrency(cotisCadre);
+            } else {
+                cadreRow.style.display = 'none';
+            }
+
+            // Show/hide mutuelle row
+            const mutuelleRow = document.getElementById('cotis-mutuelle-row');
+            if (hasMutuelle) {
+                mutuelleRow.style.display = 'flex';
+                document.getElementById('cotis-mutuelle').textContent = '-' + formatCurrency(mutuelleAmount);
+            } else {
+                mutuelleRow.style.display = 'none';
+            }
+
+            // Total
+            const totalPrelevements = cotisSecu + cotisCSG + cotisRetraite + cotisChomage + cotisCadre + mutuelleAmount + ir;
+            document.getElementById('total-prelevements').textContent = '-' + formatCurrency(totalPrelevements);
+
+            // Info
+            document.getElementById('taux-applique').textContent = (taux.total * 100).toFixed(1) + '%';
+            document.getElementById('statut-applique').textContent = taux.label;
+
+            // Show results
+            document.getElementById('results-section').classList.add('visible');
+            document.getElementById('no-results').style.display = 'none';
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('salary-form');
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                calculateSalary();
+            });
+
+            form.addEventListener('reset', function() {
+                setTimeout(() => {
+                    document.getElementById('results-section').classList.remove('visible');
+                    document.getElementById('no-results').style.display = 'block';
+                }, 10);
+            });
+
+            // Update label when switching brut/net
+            const typeRadios = form.querySelectorAll('input[name="type-calcul"]');
+            typeRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const label = document.getElementById('montant-type-label');
+                    label.textContent = this.value === 'brut-net' ? '(brut)' : '(net)';
+                });
+            });
+
+            // Theme switcher
+            const themeRadios = document.querySelectorAll('input[name="fr-radios-theme"]');
+            const currentScheme = localStorage.getItem('scheme') || 'system';
+
+            themeRadios.forEach(radio => {
+                if (radio.value === currentScheme) radio.checked = true;
+
+                radio.addEventListener('change', function() {
+                    localStorage.setItem('scheme', this.value);
+                    if (this.value === 'system') {
+                        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                        document.documentElement.setAttribute('data-fr-scheme', prefersDark ? 'dark' : 'light');
+                    } else {
+                        document.documentElement.setAttribute('data-fr-scheme', this.value);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
